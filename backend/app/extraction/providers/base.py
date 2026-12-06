@@ -28,7 +28,8 @@ def get_provider(settings: Settings) -> LLMProvider:
         from app.extraction.providers.anthropic_provider import AnthropicProvider
 
         return AnthropicProvider(api_key=settings.anthropic_api_key, model=settings.llm_model,
-                                 timeout=settings.llm_timeout_s)
+                                 timeout=settings.llm_timeout_s, effort=settings.llm_effort,
+                                 fallbacks=settings.llm_fallbacks)
     if settings.llm_provider == "openai":
         from app.extraction.providers.openai_provider import OpenAIProvider
 

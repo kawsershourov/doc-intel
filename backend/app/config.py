@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
     llm_timeout_s: float = 90.0
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    llm_fallbacks: bool = True  # Anthropic server-side refusal fallback
     embedding_backend: Literal["fastembed", "hash"] = "fastembed"
 
     # Processing limits
