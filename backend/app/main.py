@@ -58,11 +58,11 @@ def create_app(settings: Settings | None = None, *, session_factory: Any = None,
             response.headers.setdefault(k, v)
         return response
 
-    from app.api.routes import documents, health, invoices, jobs, search
+    from app.api.routes import documents, health, invoices, jobs, reconciliation, search
 
     app.include_router(health.router, prefix="/api")
     protected = [Depends(require_api_key)]
-    for module in (documents, invoices, jobs, search):
+    for module in (documents, invoices, jobs, search, reconciliation):
         app.include_router(module.router, prefix="/api", dependencies=protected)
     return app
 
