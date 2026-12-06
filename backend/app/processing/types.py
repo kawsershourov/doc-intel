@@ -47,6 +47,7 @@ class SheetTable:
     sheet_name: str
     columns: list[str]
     rows: list[dict[str, Any]]
+    row_numbers: list[int] = field(default_factory=list)  # 1-based source row of each record
 
 
 @dataclass

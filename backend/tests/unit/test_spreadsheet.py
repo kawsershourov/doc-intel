@@ -72,7 +72,6 @@ def test_empty_sheet_skipped(tmp_path):
     assert [t.sheet_name for t in doc.tables] == ["Data"]
 
 
-@pytest.mark.xfail(reason="invoices_from_tables lands in Task 7", strict=True)
 def test_register_rows_become_invoices(tmp_path):
     from app.extraction.spreadsheet_invoices import invoices_from_tables
 
@@ -86,7 +85,6 @@ def test_register_rows_become_invoices(tmp_path):
     assert out[0].total.evidence == "R!R2"
 
 
-@pytest.mark.xfail(reason="invoices_from_tables lands in Task 7", strict=True)
 def test_line_item_rows_grouped(tmp_path):
     from app.extraction.spreadsheet_invoices import invoices_from_tables
 

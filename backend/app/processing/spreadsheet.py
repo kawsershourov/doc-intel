@@ -78,10 +78,11 @@ def _find_header(rows: list[list[Any]]) -> int | None:
 
 
 def _to_table(name: str, raw_rows: list[list[Any]]) -> SheetTable | None:
-    rows = [[_clean(c) for c in r] for r in raw_rows]
-    rows = [r for r in rows if any(c is not None for c in r)]
-    if not rows:
+    numbered = [(n, [_clean(c) for c in r]) for n, r in enumerate(raw_rows, start=1)]
+    numbered = [(n, r) for n, r in numbered if any(c is not None for c in r)]
+    if not numbered:
         return None
+    rows = [r for _, r in numbered]
     h = _find_header(rows)
     if h is None:
         return None
@@ -92,12 +93,13 @@ def _to_table(name: str, raw_rows: list[list[Any]]) -> SheetTable | None:
         while col in columns:
             col, k = f"{base}_{k}", k + 1
         columns.append(col)
-    records = []
-    for r in rows[h + 1:]:
+    records, row_numbers = [], []
+    for n, r in numbered[h + 1:]:
         rec = {columns[i]: (r[i] if i < len(r) else None) for i in range(len(columns))}
         if any(v is not None for v in rec.values()):
             records.append(rec)
-    return SheetTable(sheet_name=name, columns=columns, rows=records)
+            row_numbers.append(n)
+    return SheetTable(sheet_name=name, columns=columns, rows=records, row_numbers=row_numbers)
 
 
 def _read_xlsx(path: Path) -> list[tuple[str, list[list[Any]]]]:
