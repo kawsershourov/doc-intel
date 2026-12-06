@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Any
+from typing import Any, ClassVar
 
 from arq.connections import RedisSettings
 from arq.worker import Retry
@@ -66,7 +66,7 @@ async def shutdown(ctx: dict[str, Any]) -> None:
 
 
 class WorkerSettings:
-    functions = [process_document]
+    functions: ClassVar = [process_document]
     on_startup = startup
     on_shutdown = shutdown
     max_jobs = 4

@@ -10,7 +10,7 @@ TABLES = {"documents", "document_pages", "invoices", "line_items", "validation_i
 
 async def test_migration_creates_tables(db_session):
     rows = (await db_session.execute(text("select tablename from pg_tables where schemaname='public'"))).scalars()
-    assert TABLES <= set(rows)
+    assert set(rows) >= TABLES
     idx = (await db_session.execute(text("select indexdef from pg_indexes where tablename='invoices'"))).scalars().all()
     assert any("hnsw" in d and "vector_cosine_ops" in d for d in idx)
     assert any("gin" in d and "search_tsv" in d for d in idx)

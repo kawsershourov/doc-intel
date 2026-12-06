@@ -4,7 +4,13 @@ from PIL import Image
 from app.processing.image import extract_image
 from app.processing.ocr import ocr_image, ocr_many, preprocess
 from app.processing.types import FileType, ProcessingError
-from tests.fixtures.factory import SAMPLE_INVOICE, make_invoice, make_invoice_image, make_tiff, render_invoice_image
+from tests.fixtures.factory import (
+    SAMPLE_INVOICE,
+    make_invoice,
+    make_invoice_image,
+    make_tiff,
+    render_invoice_image,
+)
 
 
 def test_ocr_clean_image_reads_invoice_number():

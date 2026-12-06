@@ -16,8 +16,8 @@ def _valid(**over) -> InvoiceExtraction:
         invoice_number=_fv("INV-1"), invoice_date=_fv(date(2026, 3, 5)), supplier_name=_fv("Acme"),
         customer_name=_fv("Globex"), subtotal=_fv(D("100.00")), tax=_fv(D("15.00")), total=_fv(D("115.00")),
         currency=_fv("USD"),
-        line_items=[LineItem(description="A", quantity=D("2"), unit_price=D("25.00"), amount=D("50.00")),
-                    LineItem(description="B", quantity=D("1"), unit_price=D("50.00"), amount=D("50.00"))],
+        line_items=[LineItem(description="A", quantity=D(2), unit_price=D("25.00"), amount=D("50.00")),
+                    LineItem(description="B", quantity=D(1), unit_price=D("50.00"), amount=D("50.00"))],
     )
     data.update(over)
     return InvoiceExtraction(**data)
@@ -50,7 +50,7 @@ def test_total_within_tolerance_ok():
 
 def test_tolerance_floor_and_percentage():
     assert tolerance(D("1.00")) == D("0.01")
-    assert tolerance(D("10000")) == D("50.000")
+    assert tolerance(D(10000)) == D("50.000")
 
 
 def test_line_sum_mismatch():
@@ -59,8 +59,8 @@ def test_line_sum_mismatch():
 
 
 def test_line_qty_price_mismatch():
-    lines = [LineItem(description="A", quantity=D("3"), unit_price=D("25.00"), amount=D("50.00")),
-             LineItem(description="B", quantity=D("1"), unit_price=D("50.00"), amount=D("50.00"))]
+    lines = [LineItem(description="A", quantity=D(3), unit_price=D("25.00"), amount=D("50.00")),
+             LineItem(description="B", quantity=D(1), unit_price=D("50.00"), amount=D("50.00"))]
     issues = validate_invoice(_valid(line_items=lines), today=TODAY)
     li = [i for i in issues if i.code == "LINE_AMOUNT_MISMATCH"]
     assert len(li) == 1 and li[0].severity == "warning" and li[0].field == "line_items[0]"

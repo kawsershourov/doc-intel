@@ -78,7 +78,7 @@ async def test_hybrid_merges(db_session, embedder):
 
 async def test_filters_amount_range(db_session, embedder):
     await _seed(db_session, embedder)
-    f = SearchFilters(min_total=Decimal("800"), max_total=Decimal("2000"))
+    f = SearchFilters(min_total=Decimal(800), max_total=Decimal(2000))
     hits = await search(db_session, "", mode="keyword", filters=f, embedder=embedder)
     assert sorted(h.invoice_number for h in hits) == ["INV-1001", "INV-2002"]
 

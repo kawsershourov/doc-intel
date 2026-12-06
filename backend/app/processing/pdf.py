@@ -65,7 +65,7 @@ def extract_pdf(path: Path, *, ocr_min_chars: int = 30, dpi: int = 300, max_page
                     batch.append(PageText(page_no, "", "text"))
             if to_ocr:
                 results = ocr_many([img for _, img in to_ocr], workers=ocr_workers)
-                for (pos, _), (text, conf) in zip(to_ocr, results):
+                for (pos, _), (text, conf) in zip(to_ocr, results, strict=True):
                     batch[pos].text = text
                     batch[pos].ocr_confidence = round(conf, 4)
             pages.extend(batch)

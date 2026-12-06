@@ -12,7 +12,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from sqlalchemy import delete, update
@@ -110,7 +110,7 @@ async def run_pipeline(session: AsyncSession, document_id: uuid.UUID, *, setting
         await session.commit()
         if not isinstance(cause, ProcessingError):
             log.exception("unexpected pipeline error for %s", document_id, exc_info=cause)
-            raise cause
+            raise cause  # noqa: B904 - re-raise the original exception for arq's retry logic
 
 
 async def _execute(run: _Run, settings: Settings, provider: LLMProvider, embedder: Embedder) -> None:
@@ -160,19 +160,19 @@ async def _execute(run: _Run, settings: Settings, provider: LLMProvider, embedde
         invoices = [_to_row(doc, d) for d in drafts]
         session.add_all(invoices)
         await session.flush()
-        for inv, d in zip(invoices, drafts):
+        for inv, d in zip(invoices, drafts, strict=True):
             all_issues = d.issues + await duplicate_issues(session, inv, doc)
             inv.needs_review = needs_review(all_issues)
             session.add_all(ValidationIssue(invoice_id=inv.id, code=i.code, severity=i.severity, field=i.field,
                                             message=i.message) for i in all_issues)
 
     async with run.stage("index"):
-        texts = [invoice_search_text(inv, d.page_text) for inv, d in zip(invoices, drafts)]
+        texts = [invoice_search_text(inv, d.page_text) for inv, d in zip(invoices, drafts, strict=True)]
         vectors = await asyncio.to_thread(embedder.embed, texts) if texts else []
-        for inv, st, vec in zip(invoices, texts, vectors):
+        for inv, st, vec in zip(invoices, texts, vectors, strict=True):
             inv.search_text, inv.embedding = st, vec
         doc.status = "completed"
-        doc.completed_at = datetime.now(timezone.utc)
+        doc.completed_at = datetime.now(UTC)
 
 
 async def _extract_segments(extracted: ExtractedDocument, segments: list[tuple[int, int]],
@@ -194,7 +194,7 @@ async def _extract_segments(extracted: ExtractedDocument, segments: list[tuple[i
     results = await asyncio.gather(*(one(s, e) for s, e in segments))
     drafts: list[_Draft] = []
     errors: list[ProcessingError] = []
-    for (start, end), r in zip(segments, results):
+    for (start, end), r in zip(segments, results, strict=True):
         if isinstance(r, ProcessingError):
             errors.append(r)
             text = "\n\n".join(by_no.get(n, "") for n in range(start, end + 1))

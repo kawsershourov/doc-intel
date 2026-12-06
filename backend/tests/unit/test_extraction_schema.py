@@ -15,7 +15,7 @@ from tests.fixtures.factory import SAMPLE_INVOICE, invoice_lines
     "raw,expected",
     [("1,234.56", Decimal("1234.56")), ("1.234,56", Decimal("1234.56")), ("€ 99,90", Decimal("99.90")),
      ("(12.00)", Decimal("-12.00")), ("USD 1 000.00", Decimal("1000.00")), ("abc", None), (None, None),
-     (1234.5, Decimal("1234.50")), ("$1,234", Decimal("1234")), ("-5.5", Decimal("-5.50")),
+     (1234.5, Decimal("1234.50")), ("$1,234", Decimal(1234)), ("-5.5", Decimal("-5.50")),
      ("1,234,567.89", Decimal("1234567.89")), ("1.234.567,89", Decimal("1234567.89"))],
 )
 def test_parse_money_formats(raw, expected):

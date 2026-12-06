@@ -31,8 +31,9 @@ def _migrated() -> None:
     """Reset the test schema and run all migrations once per test session."""
     import asyncio
 
-    from alembic import command
     from alembic.config import Config
+
+    from alembic import command
 
     async def reset() -> None:
         eng = create_async_engine(TEST_DB_URL)

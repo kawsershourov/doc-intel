@@ -1,8 +1,6 @@
 import pytest
 from arq.worker import Retry
-from sqlalchemy import select
 
-from app.db.models import Document
 from app.extraction.providers.heuristic import HeuristicProvider
 from app.search.embeddings import HashEmbedder
 from app.worker import tasks

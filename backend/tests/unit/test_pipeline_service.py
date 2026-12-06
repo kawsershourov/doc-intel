@@ -3,10 +3,10 @@ from decimal import Decimal
 from sqlalchemy import func, select
 
 from app.db.models import Document, Invoice, ProcessingEvent, ValidationIssue
+from app.extraction.providers.heuristic import HeuristicProvider
 from app.reconciliation.matcher import normalize_invoice_number, normalize_name
 from app.search.embeddings import HashEmbedder
 from app.services.pipeline_service import run_pipeline
-from app.extraction.providers.heuristic import HeuristicProvider
 from tests.fixtures.db import create_document
 from tests.fixtures.factory import make_invoice, make_invoice_pdf, make_xlsx, register_rows
 

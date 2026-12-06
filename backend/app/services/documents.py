@@ -40,7 +40,7 @@ async def store_upload(session: AsyncSession, upload: UploadFile, settings: Sett
     limit = int(settings.max_upload_mb * 1024 * 1024)
     sha, size = hashlib.sha256(), 0
     try:
-        with open(dest, "wb") as out:
+        with open(dest, "wb") as out:  # noqa: ASYNC230 - local disk, 1 MB chunks
             while chunk := await upload.read(_CHUNK):
                 size += len(chunk)
                 if size > limit:

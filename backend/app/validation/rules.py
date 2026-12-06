@@ -52,7 +52,7 @@ def validate_invoice(inv: InvoiceExtraction, *, today: date, low_confidence: flo
 
     amounts = [li.amount for li in inv.line_items if li.amount is not None]
     if amounts and subtotal is not None:
-        line_sum = sum(amounts, Decimal("0"))
+        line_sum = sum(amounts, Decimal(0))
         if abs(line_sum - subtotal) > tolerance(subtotal):
             issues.append(Issue("SUBTOTAL_LINE_MISMATCH", "error", "subtotal",
                                 f"Line items sum to {line_sum}, but subtotal is {subtotal}."))
