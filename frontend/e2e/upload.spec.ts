@@ -21,14 +21,16 @@ test("upload, correct, search and reconcile", async ({ page }) => {
   await pdfRow.getByRole("link", { name: run.pdf_name }).click();
   const card = page.locator("article").filter({ has: page.getByRole("heading", { name: run.second }) });
   await expect(card.getByText(/TOTAL_MISMATCH/)).toBeVisible();
-  const before = await card.getByRole("listitem").count();
+  const errorsBefore = await card.getByLabel("Error", { exact: true }).count();
+  expect(errorsBefore).toBeGreaterThan(0);
 
   // 3. Correct the total and save; validation re-runs and the mismatch disappears.
   await card.getByLabel("Total", { exact: true }).fill(run.correct_total);
   await card.getByRole("button", { name: "Save changes" }).click();
   await expect(card.getByText(/TOTAL_MISMATCH/)).toHaveCount(0);
-  // the mismatch goes, and so does any low-confidence warning on the corrected total
-  expect(await card.getByRole("listitem").count()).toBeLessThan(before);
+  // Re-validation clears the error. (Warnings may change either way: a duplicate from the ledger, which
+  // finished processing later, can appear now; the low-confidence warning on the total goes.)
+  await expect(card.getByLabel("Error", { exact: true })).toHaveCount(0);
   await card.getByText("Correction history").click();
   await expect(card.getByRole("cell", { name: "total" })).toBeVisible();
 
