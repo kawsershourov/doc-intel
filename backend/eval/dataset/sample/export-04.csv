@@ -1,0 +1,6 @@
+Invoice #;Date;Vendor;Client;Net;VAT;Gross;Ccy
+SI038462;2026-06-14;Fabrikam Industrial Inc;Stark Retail plc;27662,94;1383,15;29046,09;EUR
+SI060246;2026-11-01;Cobalt Software Ltd;Wayne Logistics;13549,31;1354,93;14904,24;GBP
+SI075351;2026-05-01;Atlas Freight Corp;Wayne Logistics;69607,33;6960,73;76568,06;USD
+2026/40502;2026-01-19;Pinnacle Cleaning Co;Umbrella Health Group;23816,48;1190,82;25007,30;USD
+SI063166;2026-06-26;Blue Harbor Logistics GmbH;Soylent Foods;15024,44;1502,44;16526,88;USD

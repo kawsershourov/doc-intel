@@ -35,6 +35,9 @@ test-frontend:
 e2e:
 	cd frontend && npx playwright test
 
+eval-data:
+	cd backend && .venv/bin/python -m eval.generate_dataset --out eval/dataset --seed 42 --big-pages 1000 --sample 10
+
 eval:
 	cd backend && .venv/bin/python -m eval.generate_dataset --out eval/dataset --seed 42 --big-pages 1000
 	cd backend && .venv/bin/python -m eval.run_eval --dataset eval/dataset --provider heuristic

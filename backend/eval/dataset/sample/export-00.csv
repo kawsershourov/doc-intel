@@ -1,0 +1,4 @@
+Invoice No,Invoice Date,Supplier,Customer,Subtotal,Tax,Total,Currency
+INV32281,2026-10-02,Contoso Office Supply,Vandelay Imports,3179.91,635.98,3815.89,GBP
+A-58361,2026-10-20,Blue Harbor Logistics GmbH,Umbrella Health Group,8052.75,805.28,8858.03,USD
+A-62000,2026-02-19,Orion IT Services,Initech Ltd,6043.64,906.55,7297.70,GBP

@@ -16,3 +16,7 @@ frontend/.next/
 frontend/test-results/
 frontend/playwright-report/
 *.egg-info/
+
+# evaluation dataset: generated (make eval-data); labels + a small sample are committed
+backend/eval/dataset/files/
+backend/eval/results/

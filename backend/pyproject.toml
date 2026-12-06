@@ -71,5 +71,5 @@ ignore = ["B008", "UP046", "RUF001", "RUF002", "RUF003", "S311", "ASYNC240"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "ASYNC230", "SIM115", "RUF059", "C408", "B905", "E501", "RUF005"]
-"eval/**" = ["S"]
+"eval/**" = ["S", "E501"]  # layout code reads better unwrapped
 "alembic/**" = ["E501", "I001"]
