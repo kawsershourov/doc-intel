@@ -13,7 +13,19 @@ Finance teams receive invoices as digital PDFs, scans, phone photos, faxed TIFFs
 ## Results at a glance
 
 <!-- results:start -->
-See the [evaluation report](docs/evaluation-report.md).
+Measured on the build machine (8-core, 8 GB laptop), with the offline rule-based provider. **No Claude run yet: there were no API credentials**; run `make eval-llm` to add one.
+
+| | Result |
+|---|---|
+| Tests | 226 backend (90 % coverage) + 31 frontend + 1 end-to-end, all passing ([details](docs/test-results.md)) |
+| Labelled evaluation set | 57 files (125 invoices) + one 1,000-page PDF (250 invoices) |
+| Documents with the expected outcome (incl. 5 corrupt or encrypted files failing with the right code) | 100 % |
+| Field accuracy: spreadsheets / classic layout / modern layout | 100 % / 96.5 % / 16.2 % (the modern layout is what the LLM is for) |
+| Planted defects that reached review | 14 of 15 (the 15th, a missing customer, is flagged as a warning) |
+| Invented values where the label is empty | 0 |
+| 1,000-page PDF (950 text + 50 scanned pages) | 97 s, 10.3 pages/s, all 250 invoices split correctly |
+
+Full figures, method and limitations: [docs/evaluation-report.md](docs/evaluation-report.md).
 <!-- results:end -->
 
 ## Prerequisites (macOS, Homebrew)
