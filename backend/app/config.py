@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 90.0
     llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     llm_fallbacks: bool = True  # Anthropic server-side refusal fallback
+    llm_concurrency: int = 4  # parallel extraction calls per document
     embedding_backend: Literal["fastembed", "hash"] = "fastembed"
 
     # Processing limits
