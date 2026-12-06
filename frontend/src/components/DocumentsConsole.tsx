@@ -3,7 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { ApiError, getMetrics, listDocuments, reprocess, reprocessFailed, uploadDocuments, type UploadResult } from "../lib/api";
+import {
+  ApiError, getMetrics, listDocuments, reprocess, reprocessFailed, uploadDocuments, type DocumentSummary, type Page, type UploadResult,
+} from "../lib/api";
 import { DocumentTable } from "./DocumentTable";
 import { MetricsStrip } from "./MetricsStrip";
 import { UploadDropzone } from "./UploadDropzone";
@@ -41,6 +43,11 @@ export function DocumentsConsole() {
     try {
       const result = await uploadDocuments(files, (fraction) => setUpload({ fraction, count: files.length }));
       setOutcome(result);
+      // A list request started before the upload would otherwise be reused and answer with the old list.
+      await qc.cancelQueries({ queryKey: ["documents"] });
+      const added = new Set(result.documents.map((d) => d.id));
+      qc.setQueryData<Page<DocumentSummary>>(["documents"], (old) =>
+        old && { ...old, items: [...result.documents, ...old.items.filter((d) => !added.has(d.id))], total: old.total + added.size });
       refresh();
     } catch (e) {
       fail(e);

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -48,6 +49,16 @@ class _Draft:
     source: str
     page_text: str
     issues: list[Issue] = field(default_factory=list)
+
+
+def _scrub(message: str, stored_path: str, settings: Settings) -> str:
+    """Remove server-side paths (storage dir, the stored file) from text that is shown to API clients."""
+    out = message
+    for raw in {stored_path, str(Path(stored_path).resolve())}:
+        out = out.replace(raw, "the uploaded file")
+    for root in {str(settings.storage_dir), str(Path(settings.storage_dir).resolve())}:
+        out = re.sub(re.escape(root) + r"/?\S*", "the uploaded file", out)
+    return out
 
 
 class _StageFailed(Exception):
@@ -104,6 +115,7 @@ async def run_pipeline(session: AsyncSession, document_id: uuid.UUID, *, setting
         code = cause.code if isinstance(cause, ProcessingError) else "INTERNAL_ERROR"
         message = cause.message if isinstance(cause, ProcessingError) else f"{type(cause).__name__}: {cause}"
         doc = await session.get(Document, document_id, populate_existing=True)
+        message = _scrub(message, doc.stored_path, settings)
         doc.status, doc.error_code, doc.error_message = "failed", code, message[:2000]
         session.add(ProcessingEvent(document_id=doc.id, stage=failure.stage, status="failed", message=message[:2000],
                                     duration_ms=int((time.perf_counter() - t_start) * 1000)))
@@ -136,7 +148,7 @@ async def _execute(run: _Run, settings: Settings, provider: LLMProvider, embedde
         await session.refresh(doc)
         doc.page_count = len(extracted.pages)
         doc.processed_pages = len(extracted.pages)
-        doc.warnings = extracted.warnings[:100]
+        doc.warnings = [_scrub(w, doc.stored_path, settings) for w in extracted.warnings[:100]]
         session.add_all(DocumentPage(document_id=doc.id, page_no=p.page_no, text=p.text, method=p.method,
                                      ocr_confidence=p.ocr_confidence) for p in extracted.pages)
 

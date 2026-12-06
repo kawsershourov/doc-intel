@@ -4,7 +4,17 @@ export function IssueList({ issues }: { issues: Issue[] }) {
   if (!issues.length) {
     return <p className="text-sm text-done">All checks passed.</p>;
   }
-  const sorted = [...issues].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1));
+  // One line for all low-confidence fields: the per-field chips already carry the detail.
+  const low = issues.filter((i) => i.code === "LOW_CONFIDENCE");
+  const rest = issues.filter((i) => i.code !== "LOW_CONFIDENCE");
+  const folded: Issue[] = low.length
+    ? [...rest, {
+        id: "low-confidence", code: "LOW_CONFIDENCE", severity: "warning", field: null,
+        message: `Low confidence for ${low.length} ${low.length === 1 ? "field" : "fields"}: ${low
+          .map((i) => (i.field ?? "").replaceAll("_", " ")).join(", ")}. Check them against the original.`,
+      }]
+    : rest;
+  const sorted = [...folded].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "error" ? -1 : 1));
   return (
     <ul className="space-y-1.5 text-sm">
       {sorted.map((i) => (

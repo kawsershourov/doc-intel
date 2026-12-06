@@ -20,15 +20,6 @@ Image.MAX_IMAGE_PIXELS = 200_000_000  # decompression-bomb guard
 os.environ.setdefault("OMP_THREAD_LIMIT", "1")
 
 _TESS_CONFIG = "--oem 1 --psm 6"
-_NOISE_SIGMA_THRESHOLD = 12.0
-
-
-def _noise_sigma(gray: np.ndarray) -> float:
-    """Fast noise estimate (Immerkaer): sigma of the Laplacian residual."""
-    kernel = np.array([[1, -2, 1], [-2, 4, -2], [1, -2, 1]], dtype=np.float32)
-    conv = cv2.filter2D(gray.astype(np.float32), -1, kernel)
-    h, w = gray.shape
-    return float(np.sum(np.abs(conv)) * np.sqrt(0.5 * np.pi) / (6 * (w - 2) * (h - 2)))
 
 
 def _deskew(gray: np.ndarray) -> np.ndarray:
@@ -48,12 +39,16 @@ def _deskew(gray: np.ndarray) -> np.ndarray:
 
 
 def preprocess(img: Image.Image) -> np.ndarray:
-    """Grayscale → upscale small images → denoise (if noisy) → deskew → adaptive binarisation."""
+    """Grayscale → upscale small images → denoise → deskew → adaptive binarisation.
+
+    Denoising runs on every page: a noise estimate cannot be trusted on rendered scans (upsampling hides
+    speckle), and on a 24-case benchmark always-denoise read 24/24 numbers and totals vs 15/24 gated,
+    while being faster overall because Tesseract no longer chews through speckle.
+    """
     gray = np.asarray(img.convert("L"))
     if gray.shape[1] < 1000:
         gray = cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
-    if _noise_sigma(gray) > _NOISE_SIGMA_THRESHOLD:
-        gray = cv2.fastNlMeansDenoising(gray, None, h=30, templateWindowSize=7, searchWindowSize=21)
+    gray = cv2.fastNlMeansDenoising(gray, None, h=30, templateWindowSize=7, searchWindowSize=21)
     gray = _deskew(gray)
     return cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 75, 10)
 

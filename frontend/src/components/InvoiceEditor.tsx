@@ -32,9 +32,12 @@ function initialFields(inv: Invoice): Record<FieldName, string> {
   return Object.fromEntries(FIELD_NAMES.map((f) => [f, inv.fields[f]?.value ?? ""])) as Record<FieldName, string>;
 }
 
+/** "4.0000" → "4", "2.5000" → "2.5": quantities are stored with 4 decimals but read better without padding. */
+const trimZeros = (s: string | null) => (s && s.includes(".") ? s.replace(/\.?0+$/, "") : s ?? "");
+
 function initialLines(inv: Invoice): Line[] {
   return inv.line_items.map((li) => ({
-    description: li.description ?? "", quantity: li.quantity ?? "", unit_price: li.unit_price ?? "", amount: li.amount ?? "",
+    description: li.description ?? "", quantity: trimZeros(li.quantity), unit_price: li.unit_price ?? "", amount: li.amount ?? "",
   }));
 }
 
@@ -122,7 +125,7 @@ export function InvoiceEditor({ invoice, onSave, saving = false, error }: Props)
 
       <div>
         <h4 className="mb-2 text-sm font-semibold">Line items</h4>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs text-ink-faint">
               <tr>

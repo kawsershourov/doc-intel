@@ -20,3 +20,24 @@
 | T16 Cross-verification (spec 08) | `pytest tests/unit/test_reconciliation.py tests/api/test_reconciliation_api.py` (PDF↔Excel, PDF↔PDF, normalisation, OCR slips, duplicates) | 14/14 pass | — |
 | T17 Web: upload + live monitor (spec 06) | `npm test` (dropzone validation, table reprocess/progress/empty state, status stamps); `npm run build`; `npm run lint` | 9/9 pass; build + lint clean | Live browser check deferred to T19 |
 | T18 Web: inspector, corrections, review (spec 06) | `npm test` (null→Not found, only changed fields/lines sent, approve with edits, confidence chips + evidence, errors before warnings, sheet table parser); build + lint | 19/19 pass | Live browser check in T19 |
+| T19 Web: search + reconcile (spec 05/06/08) | `npm test` (31: highlight, findings filter, console refresh race, issue folding, quantity display); `npx playwright test` e2e (upload PDF+XLSX → wait for worker → correct total → TOTAL_MISMATCH gone → search ×3 modes → reconcile 2 matched) | 31/31 unit; e2e passed 3/3 consecutive runs | — |
+
+### Browser check (T19, agentic step 7): 2026-12-06
+Claude in Chrome was **not usable**. The connected Chrome runs on a different (Windows) machine and cannot reach this Mac's `localhost`, and exposing the dev servers to the network was not acceptable. The same check was scripted in Playwright Chromium against the live stack (API, arq worker, Next dev, heuristic provider), with screenshots reviewed by eye.
+
+| Check | Result |
+|---|---|
+| Upload a mix: scanned+noisy PDF (2 invoices), rotated noisy PNG, XLSX ledger, corrupt PDF | All four accepted. Three completed; the corrupt one failed with `CORRUPT_FILE` |
+| Live progress | Table polls every 2 s while work is in flight; progress bars and stamps update |
+| Reprocess the failed document | Re-queued, `attempt 2`, fails again with the same clear error (as expected for a corrupt file) |
+| Correct a field | Customer edited and saved; chip shows "Edited"; issue count drops; correction history lists it |
+| Search: keyword / semantic / hybrid | All three return the expected invoices first (Northwind, Contoso) |
+| Reconcile scanned PDF + photo against the ledger | 2 matched, 1 with different values (the seeded 999.99 total) |
+| Mobile (390 px) | No horizontal page overflow on Documents, Search, Reconcile or Review |
+| Console / page errors | none |
+
+**Bugs the browser check found, each fixed test-first:**
+1. Error messages leaked the server's absolute storage path to the UI and API. Now scrubbed (`test_failure_message_hides_server_paths`).
+2. OCR returned nothing for lightly-noisy scans: the noise estimate is unreliable on rendered pages. Now every page is denoised; on a 24-case benchmark this read 24/24 numbers and totals, against 15/24, and ran 3.6× faster (`test_light_noise_image_is_readable`, `test_noisy_scanned_pdf_page_is_readable`).
+3. An upload made while the first list request was still in flight never appeared in the queue (`shows the upload even when the first list request is still in flight`).
+4. On mobile, a visually hidden table header escaped its scroll container and widened the page. The header also overflowed, and the metrics wrapped badly.

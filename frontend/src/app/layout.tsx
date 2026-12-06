@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <Providers>
           <header className="border-b border-rule bg-sheet">
-            <div className="mx-auto flex max-w-7xl items-center gap-8 px-6 py-3">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
               <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-ink">
                 <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" className="text-carbon">
                   <rect x="3" y="2" width="12" height="15" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Suspense>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">{children}</main>
+          <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
         </Providers>
       </body>
     </html>

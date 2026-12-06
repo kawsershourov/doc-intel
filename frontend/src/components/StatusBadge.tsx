@@ -18,7 +18,7 @@ export function StatusBadge({ status, needsReview = 0 }: { status: DocumentStatu
   const label = key === "review" ? `${needsReview} to review` : style.label;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[3px] border-2 px-2 py-0.5 text-xs font-bold tracking-wide ${style.className} ${style.tilt}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border-2 px-2 py-0.5 text-xs font-bold tracking-wide ${style.className} ${style.tilt}`}
       style={{ boxShadow: "inset 0 0 0 1px currentColor", outlineOffset: 0 }}
     >
       {status === "processing" && (

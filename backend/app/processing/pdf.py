@@ -18,7 +18,7 @@ def _open(path: Path) -> pymupdf.Document:
     try:
         doc = pymupdf.open(path, filetype="pdf")
     except (pymupdf.FileDataError, pymupdf.EmptyFileError, RuntimeError, ValueError) as exc:
-        raise ProcessingError("CORRUPT_FILE", f"Unreadable PDF: {exc}"[:300]) from exc
+        raise ProcessingError("CORRUPT_FILE", "Unreadable PDF: the file is damaged or is not a valid PDF.") from exc
     if doc.needs_pass:
         doc.close()
         raise ProcessingError("ENCRYPTED_PDF", "The PDF is password-protected.")

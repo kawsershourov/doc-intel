@@ -24,7 +24,7 @@ export function ReviewQueue() {
           Nothing to review. New invoices that need a person will show up here.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-rule bg-sheet">
+        <div className="relative overflow-x-auto rounded-md border border-rule bg-sheet">
           <table className="w-full text-left">
             <caption className="sr-only">Invoices waiting for review</caption>
             <thead className="border-b border-rule text-xs text-ink-faint">

@@ -65,3 +65,12 @@ describe("InvoiceEditor", () => {
     expect(items[1]).toMatch(/customer_name was not found/);
   });
 });
+
+describe("InvoiceEditor number display", () => {
+  it("shows quantities without padded zeros", () => {
+    const inv = invoice({ line_items: [{ position: 0, description: "A", quantity: "4.0000", unit_price: "1.50", amount: "6.00" }] });
+    render(<InvoiceEditor invoice={inv} onSave={vi.fn()} />);
+    expect(screen.getByLabelText("Quantity, line 1")).toHaveValue("4");
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+  });
+});

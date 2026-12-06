@@ -53,7 +53,7 @@ export function DocumentTable({ documents, onReprocess, reprocessingId }: Props)
     );
   }
   return (
-    <div className="overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="relative overflow-x-auto rounded-md border border-rule bg-sheet">
       <table className="w-full text-left">
         <thead className="border-b border-rule text-xs text-ink-faint">
           <tr>

@@ -148,3 +148,19 @@ async def test_pipeline_partial_extraction_failure_keeps_other_invoices(db_sessi
     assert doc.status == "completed"
     assert [i.invoice_number for i in invoices] == ["INV-1000", None, "INV-1002"]
     assert invoices[1].needs_review and "EXTRACTION_FAILED" in await _codes(db_session, invoices[1])
+
+
+async def test_failure_message_hides_server_paths(db_session, settings, tmp_path):
+    storage = settings.storage_dir
+    storage.mkdir(parents=True, exist_ok=True)
+    bad = storage / "3a40464748b94e5dbd7f5aed1890fa49.pdf"
+    bad.write_bytes(b"%PDF-1.7\n" + b"\x13junk" * 40)
+    doc = await create_document(db_session, bad, filename="damaged.pdf")
+    await _run(db_session, settings, doc)
+    await db_session.refresh(doc)
+    assert doc.status == "failed" and doc.error_code == "CORRUPT_FILE"
+    assert str(storage) not in doc.error_message and bad.name not in doc.error_message
+    assert doc.error_message.startswith("Unreadable PDF")
+    events = (await db_session.execute(select(ProcessingEvent.message).where(
+        ProcessingEvent.document_id == doc.id, ProcessingEvent.status == "failed"))).scalars().all()
+    assert events and all(str(storage) not in m for m in events)

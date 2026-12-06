@@ -64,3 +64,23 @@ def test_ocr_many_preserves_order():
     assert len(results) == 4
     for (text, _), inv in zip(results, invs):
         assert inv["invoice_number"] in text
+
+
+@pytest.mark.parametrize("noise", [0.03, 0.05, 0.08])
+def test_light_noise_image_is_readable(noise):
+    inv = make_invoice(70 + int(noise * 100))
+    text, _ = ocr_image(render_invoice_image(inv, noise=noise))
+    flat = text.replace(" ", "")
+    assert inv["invoice_number"] in flat and inv["total"] in flat
+
+
+@pytest.mark.parametrize("noise", [0.05, 0.12])
+def test_noisy_scanned_pdf_page_is_readable(tmp_path, noise):
+    from app.processing.pdf import extract_pdf
+    from tests.fixtures.factory import make_invoice_pdf
+
+    invs = [make_invoice(80), make_invoice(81)]
+    doc = extract_pdf(make_invoice_pdf(tmp_path / "s.pdf", invs, scanned=True, noise=noise), dpi=300)
+    for page, inv in zip(doc.pages, invs):
+        flat = page.text.replace(" ", "")
+        assert inv["invoice_number"] in flat and inv["total"] in flat, (page.page_no, page.text[:200])
