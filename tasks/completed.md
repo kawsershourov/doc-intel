@@ -15,6 +15,6 @@
 | T11 Search (spec 05) | `pytest tests/unit/test_search.py`; `pytest -m slow` (real bge-small) | 9/9 + 1 slow pass | — |
 | T12 Pipeline service | `pytest tests/unit/test_pipeline_service.py` | 11/11 pass | — |
 | T13 Worker | `pytest tests/unit/test_worker.py`; real arq worker + Redis processed a 2-invoice PDF → completed in 0.16 s | 4/4 pass | — |
-| T14–T15 API (spec 04) | `pytest tests/api` (auth, upload limits, traversal, duplicates, results, corrections audit, reprocess, search, metrics) | 24/24 pass | Rate-limit 429 path not exercised by a test |
+| T14–T15 API (spec 04) | `pytest tests/api` (auth, upload limits, traversal, duplicates, results, corrections audit, reprocess, search, metrics) | 25/25 pass (incl. 429 on the 31st upload/minute) | — |
 | Backend suite | `pytest -q`; `ruff check app tests` | 162 passed; lint clean | — |
 | T16 Cross-verification (spec 08) | `pytest tests/unit/test_reconciliation.py tests/api/test_reconciliation_api.py` (PDF↔Excel, PDF↔PDF, normalisation, OCR slips, duplicates) | 14/14 pass | — |

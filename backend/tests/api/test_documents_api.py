@@ -147,3 +147,14 @@ async def test_download_original_file(client, tmp_path):
     assert r.status_code == 200 and r.content == pdf.read_bytes()
     assert r.headers["content-type"] == "application/pdf"
     assert r.headers["x-content-type-options"] == "nosniff"
+
+
+async def test_upload_rate_limited(client, tmp_path):
+    from app.security import UPLOAD_LIMIT
+
+    limit = int(UPLOAD_LIMIT.split("/")[0])
+    f = tmp_path / "r.csv"
+    f.write_text("invoice_number,total\nA1,1.00\n")
+    codes = [(await client.post("/api/documents", files=_files(f))).status_code for _ in range(limit + 1)]
+    assert codes[:limit] == [202] * limit
+    assert codes[-1] == 429

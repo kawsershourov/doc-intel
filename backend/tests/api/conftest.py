@@ -23,6 +23,9 @@ class FakeQueue:
 
 @pytest.fixture
 async def client(settings, session_factory, db_session):
+    from app.security import limiter
+
+    limiter.reset()  # the limiter is a process-wide singleton; isolate rate-limit counts per test
     queue = FakeQueue()
     app = create_app(settings, session_factory=session_factory, queue=queue, embedder=HashEmbedder())
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test",
