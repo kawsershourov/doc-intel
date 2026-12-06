@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/*
+ * Operations-console palette: carbon-copy paper, ink navy, one carbon-blue action colour.
+ * Status colours are reserved for status — nothing decorative uses them.
+ */
+@theme {
+  --color-paper: #eef2f5;
+  --color-sheet: #ffffff;
+  --color-rule: #d5dce3;
+  --color-rule-strong: #b7c2cc;
+  --color-ink: #16263a;
+  --color-ink-soft: #4a5b6d;
+  --color-ink-faint: #74838f;
+  --color-carbon: #2747c8;
+  --color-carbon-deep: #1b3399;
+  --color-carbon-wash: #e6ebfb;
+  --color-done: #0f7b6c;
+  --color-review: #a35f00;
+  --color-failed: #b42318;
+  --color-queued: #5b6b7b;
+
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale: 1.2 minor third from a 14px console base */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1.05rem;
+  --text-xl: 1.26rem;
+  --text-2xl: 1.512rem;
+  --text-3xl: 1.814rem;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  font-feature-settings: "tnum" 1, "lnum" 1; /* every figure lines up in columns */
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-carbon);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

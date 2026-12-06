@@ -18,3 +18,4 @@
 | T14–T15 API (spec 04) | `pytest tests/api` (auth, upload limits, traversal, duplicates, results, corrections audit, reprocess, search, metrics) | 25/25 pass (incl. 429 on the 31st upload/minute) | — |
 | Backend suite | `pytest -q`; `ruff check app tests` | 162 passed; lint clean | — |
 | T16 Cross-verification (spec 08) | `pytest tests/unit/test_reconciliation.py tests/api/test_reconciliation_api.py` (PDF↔Excel, PDF↔PDF, normalisation, OCR slips, duplicates) | 14/14 pass | — |
+| T17 Web: upload + live monitor (spec 06) | `npm test` (dropzone validation, table reprocess/progress/empty state, status stamps); `npm run build`; `npm run lint` | 9/9 pass; build + lint clean | Live browser check deferred to T19 |
