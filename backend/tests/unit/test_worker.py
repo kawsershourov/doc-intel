@@ -66,3 +66,45 @@ async def test_enqueue_document_uses_unique_job_ids():
 
 def WorkerFunctionsRegistered() -> bool:
     return tasks.process_document in tasks.WorkerSettings.functions
+
+
+async def test_worker_startup_fails_documents_lost_in_a_crash(settings, monkeypatch, db_session, tmp_path):
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    from app.db.models import Document
+    from tests.fixtures.db import create_document
+    from tests.fixtures.factory import make_invoice, make_invoice_pdf
+
+    doc = await create_document(db_session, make_invoice_pdf(tmp_path / "x.pdf", [make_invoice(1)]))
+    await db_session.execute(update(Document).values(status="processing",
+                                                     updated_at=datetime.now(UTC) - timedelta(hours=2)))
+    await db_session.commit()
+    monkeypatch.setattr(tasks, "get_settings", lambda: settings)
+    ctx: dict = {}
+    await tasks.startup(ctx)
+    try:
+        await db_session.refresh(doc)
+        assert (doc.status, doc.error_code) == ("failed", "WORKER_LOST")
+    finally:
+        await tasks.shutdown(ctx)
+
+
+async def test_periodic_sweep_is_scheduled_and_fails_stale_documents(settings, db_session, tmp_path, session_factory):
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    from app.db.models import Document
+    from tests.fixtures.db import create_document
+    from tests.fixtures.factory import make_invoice, make_invoice_pdf
+
+    assert any(c.coroutine is tasks.sweep_stale_documents for c in tasks.WorkerSettings.cron_jobs)
+    doc = await create_document(db_session, make_invoice_pdf(tmp_path / "y.pdf", [make_invoice(1)]))
+    await db_session.execute(update(Document).values(status="processing",
+                                                     updated_at=datetime.now(UTC) - timedelta(hours=2)))
+    await db_session.commit()
+    assert await tasks.sweep_stale_documents({"settings": settings, "session_factory": session_factory}) == 1
+    await db_session.refresh(doc)
+    assert doc.error_code == "WORKER_LOST"

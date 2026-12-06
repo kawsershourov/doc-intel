@@ -211,3 +211,9 @@ def test_heuristic_line_items_with_currency_symbols():
 ])
 def test_heuristic_tax_rate_is_not_part_of_the_amount(line, expected):
     assert str(extract_heuristic(f"Subtotal: 100.00\n{line}\n").tax.value) == expected
+
+
+def test_heuristic_invoice_number_is_not_a_label_word():
+    text = "INVOICE\nInvoice Number   Invoice Date\nINV-001   2026-01-01\nTotal: 10.00\n"
+    assert extract_heuristic(text).invoice_number.value == "INV-001"
+    assert extract_heuristic("INVOICE\nInvoice no. see attached\nTotal: 10.00\n").invoice_number.value is None

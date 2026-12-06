@@ -8,10 +8,10 @@ from typing import Any
 
 from app.extraction.money import detect_currency, parse_date, parse_money, parse_number
 from app.extraction.schema import FieldValue, InvoiceExtraction, LineItem
+from app.processing.invoice_number import find_invoice_number
 
 _CONF = 0.6
 _PATTERNS: dict[str, re.Pattern[str]] = {
-    "invoice_number": re.compile(r"(?im)^\s*invoice\s*(?:no|number|#)\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-/]{2,})"),
     "invoice_date": re.compile(r"(?im)^\s*(?:invoice\s+)?date\s*:?\s*(.+?)\s*$"),
     "supplier_name": re.compile(r"(?im)^\s*(?:from|supplier|vendor|seller)\s*:\s*(.+?)\s*$"),
     "customer_name": re.compile(r"(?im)^\s*(?:bill\s*to|customer|client|sold\s*to)\s*:\s*(.+?)\s*$"),
@@ -43,6 +43,9 @@ class HeuristicProvider:
 
 def extract_heuristic(text: str) -> InvoiceExtraction:
     out: dict[str, Any] = {}
+    number, _ = find_invoice_number(text)
+    if number:
+        out["invoice_number"] = FieldValue(value=number, confidence=_CONF, evidence=number)
     for field, pattern in _PATTERNS.items():
         m = pattern.search(text)
         if not m:

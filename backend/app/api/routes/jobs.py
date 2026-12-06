@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_db
 from app.api.routes.documents import document_out, load_document
 from app.db.models import Document, Invoice, ProcessingEvent
+from app.services.pipeline_service import fail_stale_documents
 from app.worker.tasks import enqueue_document
 
 router = APIRouter(tags=["jobs"])
@@ -25,6 +26,7 @@ def _requeue(doc: Document) -> None:
 
 @router.post("/documents/{doc_id}/reprocess", status_code=202)
 async def reprocess_document(request: Request, doc_id: uuid.UUID, session: AsyncSession = Depends(get_db)):
+    await fail_stale_documents(session, older_than_s=request.app.state.settings.stale_processing_s)
     doc = await load_document(session, doc_id)
     if doc.status == "processing":
         raise HTTPException(409, "Document is being processed right now.")
@@ -37,6 +39,7 @@ async def reprocess_document(request: Request, doc_id: uuid.UUID, session: Async
 
 @router.post("/jobs/reprocess-failed")
 async def reprocess_failed(request: Request, session: AsyncSession = Depends(get_db)):
+    await fail_stale_documents(session, older_than_s=request.app.state.settings.stale_processing_s)
     docs = (await session.execute(select(Document).where(Document.status == "failed"))).scalars().all()
     for doc in docs:
         _requeue(doc)

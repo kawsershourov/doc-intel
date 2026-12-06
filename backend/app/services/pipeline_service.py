@@ -13,7 +13,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import delete, update
@@ -109,6 +109,12 @@ async def run_pipeline(session: AsyncSession, document_id: uuid.UUID, *, setting
     t_start = time.perf_counter()
     try:
         await _execute(run, settings, provider, embedder)
+    except asyncio.CancelledError:
+        # arq cancels a job at job_timeout (and on shutdown): record it, or the row stays 'processing' forever
+        await _record_failure(session.bind, document_id, "WORKER_INTERRUPTED",
+                              "Processing was stopped before it finished (time limit or worker shutdown). "
+                              "Reprocess the document to try again.", t_start)
+        raise
     except _StageFailed as failure:
         await session.rollback()
         cause = failure.cause
@@ -123,6 +129,29 @@ async def run_pipeline(session: AsyncSession, document_id: uuid.UUID, *, setting
         if not isinstance(cause, ProcessingError):
             log.exception("unexpected pipeline error for %s", document_id, exc_info=cause)
             raise cause  # noqa: B904 - re-raise the original exception for arq's retry logic
+
+
+async def _record_failure(engine: AsyncEngine, doc_id: uuid.UUID, code: str, message: str, t_start: float) -> None:
+    async with AsyncSession(engine) as s:
+        await s.execute(update(Document).where(Document.id == doc_id)
+                        .values(status="failed", error_code=code, error_message=message))
+        s.add(ProcessingEvent(document_id=doc_id, stage="worker", status="failed", message=message,
+                              duration_ms=int((time.perf_counter() - t_start) * 1000)))
+        await s.commit()
+
+
+async def fail_stale_documents(session: AsyncSession, *, older_than_s: int) -> int:
+    """Mark documents stuck in 'processing' longer than a job can live as failed (worker crash / OOM kill).
+
+    A job is cancelled by the worker at its time limit, so a row older than that has no live job behind it.
+    """
+    cutoff = datetime.now(UTC) - timedelta(seconds=older_than_s)
+    result = await session.execute(
+        update(Document).where(Document.status == "processing", Document.updated_at < cutoff)
+        .values(status="failed", error_code="WORKER_LOST",
+                error_message="The worker stopped while processing this document. Reprocess it to try again."))
+    await session.commit()
+    return result.rowcount or 0
 
 
 async def _execute(run: _Run, settings: Settings, provider: LLMProvider, embedder: Embedder) -> None:

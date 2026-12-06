@@ -75,3 +75,22 @@ async def test_metrics_counts(client, process, tmp_path):
     assert m["documents"]["success_rate"] == 0.5 and m["documents"]["failure_rate"] == 0.5
     assert "extract_text" in m["stage_avg_ms"]
     assert queued
+
+
+async def test_reprocess_recovers_a_stale_processing_document(client, tmp_path, db_session):
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    from app.db.models import Document
+
+    doc_id = await _upload(client, make_invoice_pdf(tmp_path / "c.pdf", [make_invoice(3)]))
+    await db_session.execute(update(Document).values(status="processing",
+                                                     updated_at=datetime.now(UTC) - timedelta(hours=2)))
+    await db_session.commit()
+    r = await client.post(f"/api/documents/{doc_id}/reprocess")
+    assert r.status_code == 202 and r.json()["status"] == "queued"
+    await db_session.execute(update(Document).values(status="processing",
+                                                     updated_at=datetime.now(UTC) - timedelta(hours=2)))
+    await db_session.commit()
+    assert (await client.post("/api/jobs/reprocess-failed")).json() == {"requeued": 1}

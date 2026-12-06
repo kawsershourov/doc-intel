@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import re
 
+from app.processing.invoice_number import compact_number, find_invoice_number
 from app.processing.types import PageText
 
 _HEADER = re.compile(r"(?i)\b(tax\s+)?invoice\b")
-_NUMBER = re.compile(r"(?i)invoice\s*(?:no|number|#)[.:\s]*([A-Z0-9][A-Z0-9\-/]{2,})")
-_LABEL = re.compile(r"(?im)^\s*invoice\s*(?:no|number|#)\b")
 _HEAD_CHARS = 600
 UNREADABLE = "?"  # a first page whose number OCR could not read
 
@@ -17,10 +16,10 @@ def _invoice_number(text: str) -> str | None:
     head = text[:_HEAD_CHARS]
     if not _HEADER.search(head):
         return None
-    m = _NUMBER.search(head)
-    if m:
-        return m.group(1).upper()
-    return UNREADABLE if _LABEL.search(head) else None
+    number, labelled = find_invoice_number(head)
+    if number:
+        return compact_number(number)
+    return UNREADABLE if labelled else None
 
 
 def segment_pages(pages: list[PageText]) -> list[tuple[int, int]]:

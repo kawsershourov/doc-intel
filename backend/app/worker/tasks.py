@@ -10,6 +10,7 @@ import uuid
 from typing import Any, ClassVar
 
 from arq.connections import RedisSettings
+from arq.cron import cron
 from arq.worker import Retry
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -17,7 +18,7 @@ from app.config import get_settings
 from app.db.session import make_engine
 from app.extraction.providers.base import get_provider
 from app.search.embeddings import get_embedder
-from app.services.pipeline_service import run_pipeline
+from app.services.pipeline_service import fail_stale_documents, run_pipeline
 
 log = logging.getLogger(__name__)
 MAX_TRIES = 3
@@ -57,7 +58,17 @@ async def startup(ctx: dict[str, Any]) -> None:
     ctx["provider"] = get_provider(settings)
     ctx["embedder"] = get_embedder(settings)
     ctx["embedder"].embed(["warm-up"])
+    await sweep_stale_documents(ctx)  # documents orphaned by a crashed worker
     log.info("worker ready: provider=%s embedding=%s", ctx["provider"].name, settings.embedding_backend)
+
+
+async def sweep_stale_documents(ctx: dict[str, Any]) -> int:
+    """Fail documents a stopped worker left in 'processing'; runs at startup and every 10 minutes."""
+    async with ctx["session_factory"]() as session:
+        lost = await fail_stale_documents(session, older_than_s=ctx["settings"].stale_processing_s)
+    if lost:
+        log.warning("marked %d document(s) left in 'processing' by a stopped worker as failed", lost)
+    return lost
 
 
 async def shutdown(ctx: dict[str, Any]) -> None:
@@ -67,6 +78,7 @@ async def shutdown(ctx: dict[str, Any]) -> None:
 
 class WorkerSettings:
     functions: ClassVar = [process_document]
+    cron_jobs: ClassVar = [cron(sweep_stale_documents, minute=set(range(0, 60, 10)), run_at_startup=False)]
     on_startup = startup
     on_shutdown = shutdown
     max_jobs = 4

@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     ocr_dpi: int = 300
     ocr_workers: int | None = None
     low_confidence: float = 0.7
+    stale_processing_s: int = 3660  # worker job_timeout (3600 s) + margin: older 'processing' rows are lost
 
 
 @lru_cache

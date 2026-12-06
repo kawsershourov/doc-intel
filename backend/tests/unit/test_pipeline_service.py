@@ -164,3 +164,49 @@ async def test_failure_message_hides_server_paths(db_session, settings, tmp_path
     events = (await db_session.execute(select(ProcessingEvent.message).where(
         ProcessingEvent.document_id == doc.id, ProcessingEvent.status == "failed"))).scalars().all()
     assert events and all(str(storage) not in m for m in events)
+
+
+async def test_cancelled_job_marks_document_failed(db_session, settings, tmp_path):
+    """arq cancels a job at job_timeout: the document must not stay 'processing' forever."""
+    import asyncio
+
+    started = asyncio.Event()
+
+    class Hanging:
+        name = "hanging"
+
+        async def extract(self, text):
+            started.set()
+            await asyncio.sleep(3600)
+
+    doc = await create_document(db_session, make_invoice_pdf(tmp_path / "slow.pdf", [make_invoice(1)]))
+    task = asyncio.create_task(run_pipeline(db_session, doc.id, settings=settings, provider=Hanging(),
+                                            embedder=HashEmbedder()))
+    await asyncio.wait_for(started.wait(), 30)
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+    await db_session.refresh(doc)
+    assert doc.status == "failed" and doc.error_code == "WORKER_INTERRUPTED"
+
+
+async def test_stale_processing_documents_are_marked_lost(db_session, tmp_path):
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    from app.services.pipeline_service import fail_stale_documents
+
+    stale = await create_document(db_session, make_invoice_pdf(tmp_path / "s.pdf", [make_invoice(1)]))
+    live = await create_document(db_session, make_invoice_pdf(tmp_path / "l.pdf", [make_invoice(2)]))
+    old = datetime.now(UTC) - timedelta(hours=2)
+    await db_session.execute(update(Document).where(Document.id == stale.id).values(status="processing", updated_at=old))
+    await db_session.execute(update(Document).where(Document.id == live.id).values(status="processing"))
+    await db_session.commit()
+    assert await fail_stale_documents(db_session, older_than_s=3660) == 1
+    await db_session.refresh(stale)
+    await db_session.refresh(live)
+    assert (stale.status, stale.error_code) == ("failed", "WORKER_LOST")
+    assert live.status == "processing"

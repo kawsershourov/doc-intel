@@ -87,3 +87,28 @@ def test_leading_page_without_invoice_label_still_joins_first_invoice():
     pages = [PageText(1, "Cover letter\nPlease find our invoice attached.", "text"),
              PageText(2, "INVOICE\nInvoice No: INV-1\nTotal: 10.00", "text")]
     assert segment_pages(pages) == [(1, 2)]
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("ACME Ltd\nINVOICE\nInvoice Number   Invoice Date   Due Date\nINV-001   2026-01-01   2026-01-31", "INV-001"),
+    ("INVOICE\nInvoice Number: 2026 / 0042\nDate: 2026-01-01", "2026/0042"),
+    ("INVOICE\nInvoice No: INV-7\nFrom: Acme", "INV-7"),
+    ("INVOICE\nInvoice no. see attached\nDate: 2026-01-01", "?"),          # label, no number: unreadable
+    ("INVOICE\nInvoice #\nDate\nTotal 50.00", "?"),
+    ("Terms and conditions\nPayment within 30 days", None),               # continuation page
+])
+def test_invoice_number_never_reads_a_label_word(text, expected):
+    from app.processing.segment import _invoice_number
+    assert _invoice_number(text) == expected
+
+
+def test_tabular_headers_split_into_one_invoice_each():
+    pages = [PageText(n, f"ACME Ltd\nINVOICE\nInvoice Number   Invoice Date   Due Date\nINV-00{n}   2026-01-0{n}   "
+                         f"2026-02-0{n}\nTotal 10{n}.00", "text") for n in (1, 2, 3)]
+    assert segment_pages(pages) == [(1, 1), (2, 2), (3, 3)]
+
+
+def test_consecutive_spaced_numbers_are_different_invoices():
+    pages = [PageText(1, "INVOICE\nInvoice Number: 2026 / 0042\nTotal 1.00", "text"),
+             PageText(2, "INVOICE\nInvoice Number: 2026 / 0043\nTotal 2.00", "text")]
+    assert segment_pages(pages) == [(1, 1), (2, 2)]
