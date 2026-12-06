@@ -16,7 +16,9 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
     "supplier_name": re.compile(r"(?im)^\s*(?:from|supplier|vendor|seller)\s*:\s*(.+?)\s*$"),
     "customer_name": re.compile(r"(?im)^\s*(?:bill\s*to|customer|client|sold\s*to)\s*:\s*(.+?)\s*$"),
     "subtotal": re.compile(r"(?im)^\s*sub\s*-?\s*total\s*:?\s*(.+?)\s*$"),
-    "tax": re.compile(r"(?im)^\s*(?:tax|vat|gst)(?:\s*\([^)]*\))?\s*:?\s*(.+?)\s*$"),
+    # the rate ("15%", "(15%)") is skipped so it is never read into the amount
+    "tax": re.compile(r"(?im)^\s*(?:tax|vat|gst)(?:\s*\(?\s*\d+(?:[.,]\d+)?\s*%\s*\)?)?(?:\s*\([^)]*\))?"
+                      r"\s*:?\s*(.+?)\s*$"),
     "total": re.compile(r"(?im)^\s*(?:grand\s+)?total(?:\s+due)?\s*:?\s*(.+?)\s*$"),
     "currency": re.compile(r"(?im)^\s*currency\s*:\s*([A-Za-z]{3})\b"),
 }
@@ -27,8 +29,9 @@ _PARSERS: dict[str, Callable[[str], Any]] = {
     "total": parse_money,
     "currency": lambda s: s.upper(),
 }
-_LINE = re.compile(r"^\s*(?P<desc>.*?[A-Za-z].*?)\s+(?P<qty>\d+(?:[.,]\d+)?)\s+(?P<price>[\d.,]*\d)"
-                   r"\s+(?P<amount>[\d.,]*\d)\s*$")
+_CUR = r"(?:[$€£¥]|[A-Z]{3})"  # a symbol or ISO code printed before or after an amount
+_LINE = re.compile(rf"^\s*(?P<desc>.*?[A-Za-z].*?)\s+(?P<qty>\d+(?:[.,]\d+)?)\s+(?:{_CUR}\s?)?(?P<price>[\d.,]*\d)"
+                   rf"(?:\s?{_CUR})?\s+(?:{_CUR}\s?)?(?P<amount>[\d.,]*\d)(?:\s?{_CUR})?\s*$")
 
 
 class HeuristicProvider:

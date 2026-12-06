@@ -11,7 +11,7 @@ from app.extraction.grounding import ground
 from app.extraction.prompts import LLM_JSON_SCHEMA, SYSTEM_PROMPT, build_user_prompt, from_llm_json
 from app.extraction.providers.anthropic_provider import AnthropicProvider
 from app.extraction.providers.base import ProviderError, get_provider
-from app.extraction.providers.heuristic import HeuristicProvider
+from app.extraction.providers.heuristic import HeuristicProvider, extract_heuristic
 from app.extraction.providers.openai_provider import OpenAIProvider
 from app.extraction.schema import FieldValue, InvoiceExtraction, LineItem
 from app.processing.types import ProcessingError
@@ -189,3 +189,25 @@ async def test_openai_provider_parses_json():
 def test_get_provider_switch(name, cls):
     s = Settings(_env_file=None, llm_provider=name, anthropic_api_key="k", openai_api_key="k", llm_model="m")
     assert isinstance(get_provider(s), cls)
+
+
+def test_heuristic_line_items_with_currency_symbols():
+    text = ("Description Qty Unit Price Amount\n"
+            "Courier delivery 1 160,39€ 160,39 €\n"
+            "Toner cartridge black 2 $45.00 $90.00\n"
+            "Freight 3 10.00 EUR 30.00 EUR\n"
+            "Subtotal: 280,39 €\n")
+    items = extract_heuristic(text).line_items
+    assert [(li.description, str(li.amount)) for li in items] == [
+        ("Courier delivery", "160.39"), ("Toner cartridge black", "90.00"), ("Freight", "30.00")]
+
+
+@pytest.mark.parametrize("line,expected", [
+    ("VAT 15%   1,045.08", "1045.08"),
+    ("VAT 7.5% 294.12", "294.12"),
+    ("Tax (10%): 16,04 €", "16.04"),
+    ("GST 1,045.08", "1045.08"),
+    ("Tax 20 %: 40.00", "40.00"),
+])
+def test_heuristic_tax_rate_is_not_part_of_the_amount(line, expected):
+    assert str(extract_heuristic(f"Subtotal: 100.00\n{line}\n").tax.value) == expected

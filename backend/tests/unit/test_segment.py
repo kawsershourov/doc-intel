@@ -73,3 +73,17 @@ def test_process_file_too_large(tmp_path):
 def test_cover_page_joins_first_invoice():
     pages = [_page(1, "Fax cover sheet\nTo: Accounts Payable"), _page(2, _inv_text(1)), _page(3, _inv_text(2))]
     assert segment_pages(pages) == [(1, 2), (3, 3)]
+
+
+def test_header_with_unreadable_number_still_starts_an_invoice():
+    # OCR turned "SI000905" into "$I000905": the number is unreadable, but the page is clearly a first page.
+    pages = [PageText(1, "INVOICE\nInvoice No: $I000905\nFrom: Cobalt Software Ltd\nTotal: 10.00", "ocr"),
+             PageText(2, "INVOICE\nInvoice No: INV89935\nFrom: Blue Harbor Logistics\nTotal: 20.00", "ocr"),
+             PageText(3, "Terms and conditions\nPayment is due within 30 days.", "text")]
+    assert segment_pages(pages) == [(1, 1), (2, 3)]
+
+
+def test_leading_page_without_invoice_label_still_joins_first_invoice():
+    pages = [PageText(1, "Cover letter\nPlease find our invoice attached.", "text"),
+             PageText(2, "INVOICE\nInvoice No: INV-1\nTotal: 10.00", "text")]
+    assert segment_pages(pages) == [(1, 2)]

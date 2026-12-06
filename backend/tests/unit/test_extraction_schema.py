@@ -22,6 +22,23 @@ def test_parse_money_formats(raw, expected):
     assert parse_money(raw) == expected
 
 
+@pytest.mark.parametrize("raw,expected", [
+    ("VAT 15% 1,045.08", Decimal("1045.08")),       # a rate is not part of the amount
+    ("Tax (15%): 1,523.04", Decimal("1523.04")),
+    ("1 234 567,89 €", Decimal("1234567.89")),      # space thousands separators are one number
+    ("Total: 11,676.66 USD", Decimal("11676.66")),
+    ("-$1,000.00", Decimal("-1000.00")),
+    ("1,000.00-", Decimal("-1000.00")),
+    ("USD -250.00", Decimal("-250.00")),
+    ("Net-due 500.00", Decimal("500.00")),          # a hyphen in a label is not a minus sign
+    ("INV-2026 1,000.00", None),                    # two numbers: refuse to guess, never glue them
+    ("Total (3 items): 500.00", None),
+    ("15 1,045.08", None),
+])
+def test_parse_money_reads_one_number_only(raw, expected):
+    assert parse_money(raw) == expected
+
+
 @pytest.mark.parametrize("text,code", [("Total 5 USD", "USD"), ("€ 10", "EUR"), ("£3", "GBP"),
                                         ("৳ 500", "BDT"), ("no money here", None), ("Amount: 10 eur", "EUR")])
 def test_detect_currency(text, code):

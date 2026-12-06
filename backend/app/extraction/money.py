@@ -31,20 +31,29 @@ def _to_decimal(s: str) -> Decimal | None:
         return None
 
 
+# One number: digits with . , ' separators; a space only as a thousands separator (followed by 3 digits).
+_NUM_TOKEN = re.compile(r"(?<![\d.,])\d(?:[\d.,']|[ \u00a0\u202f](?=\d{3}(?![\d])))*")
+
+
 def parse_number(raw: object) -> Decimal | None:
-    """Parse a number with any common thousands/decimal convention; no rounding."""
+    """Parse one number in any common thousands/decimal convention; no rounding.
+
+    Percentages are ignored, and a string holding two or more other numbers returns None:
+    gluing "15% 1,045.08" into 151045.08 would invent a value.
+    """
     if raw is None or isinstance(raw, bool):
         return None
     if isinstance(raw, (int, float, Decimal)):
         return _to_decimal(str(raw))
-    s = str(raw).strip()
-    if not s or not re.search(r"\d", s):
+    text = str(raw).strip()
+    tokens = [m for m in _NUM_TOKEN.finditer(text) if not text[m.end():].lstrip().startswith("%")]
+    if len(tokens) != 1:
         return None
-    negative = (s.startswith("(") and s.endswith(")")) or s.startswith("-") or s.endswith("-") or "-" in s[:4]
-    s = re.sub(r"[A-Za-z]{3}", "", s)  # currency codes
-    s = re.sub(r"[^\d.,]", "", s)  # symbols, spaces, apostrophes, signs
-    if not s:
-        return None
+    m = tokens[0]
+    before, after = text[:m.start()].rstrip(), text[m.end():].lstrip()
+    minus_before = re.search(r"(?<![A-Za-z])-\s*(?:[^\w\s]|[A-Z]{3})?\s*$", before)  # "-$5", "USD -5"
+    negative = (before.endswith("(") and after.startswith(")")) or bool(minus_before) or after.startswith("-")
+    s = re.sub(r"[^\d.,]", "", m.group().rstrip(".,'"))
     if "." in s and "," in s:
         dec = "." if s.rfind(".") > s.rfind(",") else ","
         thou = "," if dec == "." else "."

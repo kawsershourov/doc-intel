@@ -2,7 +2,9 @@ SHELL := /bin/bash
 PY := backend/.venv/bin/python
 PG_BIN := /opt/homebrew/opt/postgresql@18/bin
 
-.PHONY: setup db api worker web test test-backend test-frontend e2e eval lint
+PROVIDER ?= anthropic
+
+.PHONY: setup db api worker web test test-backend test-frontend e2e eval-data eval eval-llm lint
 
 setup:
 	cd backend && /opt/homebrew/opt/python@3.12/bin/python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
@@ -38,10 +40,12 @@ e2e:
 eval-data:
 	cd backend && .venv/bin/python -m eval.generate_dataset --out eval/dataset --seed 42 --big-pages 1000 --sample 10
 
-eval:
-	cd backend && .venv/bin/python -m eval.generate_dataset --out eval/dataset --seed 42 --big-pages 1000
+eval: eval-data  # offline baseline; needs no API key
 	cd backend && .venv/bin/python -m eval.run_eval --dataset eval/dataset --provider heuristic
-	cd backend && .venv/bin/python -m eval.run_eval --dataset eval/dataset --provider anthropic
+	cd backend && .venv/bin/python -m eval.run_eval --report
+
+eval-llm:  # needs ANTHROPIC_API_KEY (or PROVIDER=openai with OPENAI_API_KEY); one API call per invoice
+	cd backend && .venv/bin/python -m eval.run_eval --dataset eval/dataset --provider $(PROVIDER)
 	cd backend && .venv/bin/python -m eval.run_eval --report
 
 lint:
