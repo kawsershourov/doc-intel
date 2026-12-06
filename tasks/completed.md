@@ -19,3 +19,4 @@
 | Backend suite | `pytest -q`; `ruff check app tests` | 162 passed; lint clean | — |
 | T16 Cross-verification (spec 08) | `pytest tests/unit/test_reconciliation.py tests/api/test_reconciliation_api.py` (PDF↔Excel, PDF↔PDF, normalisation, OCR slips, duplicates) | 14/14 pass | — |
 | T17 Web: upload + live monitor (spec 06) | `npm test` (dropzone validation, table reprocess/progress/empty state, status stamps); `npm run build`; `npm run lint` | 9/9 pass; build + lint clean | Live browser check deferred to T19 |
+| T18 Web: inspector, corrections, review (spec 06) | `npm test` (null→Not found, only changed fields/lines sent, approve with edits, confidence chips + evidence, errors before warnings, sheet table parser); build + lint | 19/19 pass | Live browser check in T19 |
