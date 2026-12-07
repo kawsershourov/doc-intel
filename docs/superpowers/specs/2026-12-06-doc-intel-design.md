@@ -31,7 +31,7 @@ The work must follow the user's `Agentic_Development.txt`:
 
 **Rejected:** NestJS API + Python worker means two backends and twice the test surface in 5 days. Docker Desktop is too heavy for 8 GB of RAM.
 
-## Repo layout: `/Users/kawsershourov/Desktop/Ai Engineer/doc-intel/` (git init)
+## Repo layout: `doc-intel/` (git init)
 ```
 AGENTS.md  README.md  docker-compose.yml  Makefile  .env.example
 docs/   architecture.md (mermaid diagram) · database-schema.md (ERD) · requirements.md · roadmap.md
