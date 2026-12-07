@@ -85,3 +85,20 @@ async def test_heuristic_missing_fields_are_null():
 
 def test_get_provider_heuristic():
     assert get_provider(Settings(_env_file=None, llm_provider="heuristic")).name == "heuristic"
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("Total - 1,150.00", Decimal("1150.00")),            # a dash between label and amount is not a minus
+    ("Balance Due - $1,150.00", Decimal("1150.00")),
+    ("€ 1.234,-", Decimal("1234.00")),                    # German ",-" means no cents
+    ("12,--", Decimal("12.00")),
+    ("2,5", Decimal("2.50")),                             # one decimal digit after a comma is a decimal
+    ("−1,150.00", Decimal("-1150.00")),              # Unicode minus sign
+    ("- 5.00", Decimal("-5.00")),                         # a lone leading minus is still a sign
+    ("-$1,000.00", Decimal("-1000.00")),
+    ("USD -250.00", Decimal("-250.00")),
+    ("1,000.00-", Decimal("-1000.00")),
+    ("15.00 115.00", None),                               # two amounts, never one
+])
+def test_parse_money_signs_and_grouping(raw, expected):
+    assert parse_money(raw) == expected

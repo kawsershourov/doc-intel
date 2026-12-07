@@ -217,3 +217,42 @@ def test_heuristic_invoice_number_is_not_a_label_word():
     text = "INVOICE\nInvoice Number   Invoice Date\nINV-001   2026-01-01\nTotal: 10.00\n"
     assert extract_heuristic(text).invoice_number.value == "INV-001"
     assert extract_heuristic("INVOICE\nInvoice no. see attached\nTotal: 10.00\n").invoice_number.value is None
+
+
+def _ground_one(field, value, evidence, source):
+    ext = from_llm_json(_wire(**{field: {"value": value, "confidence": 0.9, "evidence": evidence}}))
+    return getattr(ground(ext, source)[0], field).value
+
+
+def test_date_must_be_supported_by_a_date_in_the_text():
+    source = "INVOICE\nInvoice Date: 15/01/2026\nTotal: 10.00"
+    assert _ground_one("invoice_date", "2031-07-09", "Invoice Date", source) is None       # label quoted, date made up
+    assert _ground_one("invoice_date", "2026-01-15", "15/01/2026", source) == date(2026, 1, 15)
+    assert _ground_one("invoice_date", "2026-03-05", "05/03/2026", "Date 05/03/2026") == date(2026, 3, 5)
+    assert _ground_one("invoice_date", "2026-05-03", "05/03/2026", "Date 05/03/2026") == date(2026, 5, 3)
+    assert _ground_one("invoice_date", "2026-03-05", "March 5, 2026", "Issued March 5, 2026") == date(2026, 3, 5)
+
+
+def test_invoice_number_is_grounded_exactly_not_fuzzily():
+    source = "INVOICE\nInvoice No: INV-2026-000123\nTotal: 10.00"
+    assert _ground_one("invoice_number", "INV-2026-000124", "INV-2026-000124", source) is None
+    assert _ground_one("invoice_number", "INV-2026-000123", "INV-2026-000123", source) == "INV-2026-000123"
+    assert _ground_one("invoice_number", "2026/0042", "2026/0042", "Invoice Number: 2026 / 0042") == "2026/0042"
+    assert _ground_one("invoice_number", "INV-2026-00012", "x", source) is None           # a prefix is not the number
+
+
+@pytest.mark.parametrize("source,value", [
+    ("Subtotal Tax Total\n100.00 15.00 115.00", "115.00"),
+    ("Due 2026-02-01 1,150.00", "1150.00"),
+    ("Widget  2  50.00  100.00", "100.00"),
+    ("Credit (12.00)", "-12.00"),
+])
+def test_money_found_among_several_numbers_on_a_line(source, value):
+    assert _ground_one("total", value, "Total: " + value, source) == Decimal(value)
+
+
+def test_line_amount_found_in_a_table_row():
+    ext = from_llm_json(_wire(line_items=[{"description": "Gizmo deluxe", "quantity": "2", "unit_price": "50.00",
+                                           "amount": "100.00"}]))
+    grounded, _ = ground(ext, "Item  Qty  Price  Amount\nWidget  2  50.00  100.00")
+    assert [str(li.amount) for li in grounded.line_items] == ["100.00"]

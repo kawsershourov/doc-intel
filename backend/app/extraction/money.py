@@ -31,8 +31,21 @@ def _to_decimal(s: str) -> Decimal | None:
         return None
 
 
-# One number: digits with . , ' separators; a space only as a thousands separator (followed by 3 digits).
-_NUM_TOKEN = re.compile(r"(?<![\d.,])\d(?:[\d.,']|[ \u00a0\u202f](?=\d{3}(?![\d])))*")
+# One number: digits with . , ' separators. A space groups thousands only in the integer part
+# ("1 234 567,89"), never after a decimal part, so "15.00 115.00" stays two numbers.
+_NUM_TOKEN = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?(?![\d.,])|\d[\d.,']*)")
+
+
+def money_values_in(text: str) -> set[Decimal]:
+    """Every amount printed in `text`, read one number at a time (percentages skipped), as absolute values."""
+    out: set[Decimal] = set()
+    for m in _NUM_TOKEN.finditer(text):
+        if text[m.end():].lstrip().startswith("%"):
+            continue
+        value = parse_money(m.group())
+        if value is not None:
+            out.add(abs(value))
+    return out
 
 
 def parse_number(raw: object) -> Decimal | None:
@@ -45,22 +58,29 @@ def parse_number(raw: object) -> Decimal | None:
         return None
     if isinstance(raw, (int, float, Decimal)):
         return _to_decimal(str(raw))
-    text = str(raw).strip()
+    text = str(raw).strip().replace("−", "-")  # Unicode minus sign
     tokens = [m for m in _NUM_TOKEN.finditer(text) if not text[m.end():].lstrip().startswith("%")]
     if len(tokens) != 1:
         return None
     m = tokens[0]
-    before, after = text[:m.start()].rstrip(), text[m.end():].lstrip()
-    minus_before = re.search(r"(?<![A-Za-z])-\s*(?:[^\w\s]|[A-Z]{3})?\s*$", before)  # "-$5", "USD -5"
-    negative = (before.endswith("(") and after.startswith(")")) or bool(minus_before) or after.startswith("-")
+    raw_before, after = text[:m.start()], text[m.end():].lstrip()
+    no_cents = m.group().endswith(",") and after.startswith("-")  # German "1.234,-" / "12,--"
+    # A minus is a sign when it touches the amount or its currency ("-5", "-$5", "USD -5") or stands alone
+    # before it; a dash after a word and a space ("Total - 1,150.00") is a separator.
+    touching = re.search(r"(?<![A-Za-z0-9])-(?:[^\w\s]|[A-Z]{3}\s?)?$", raw_before)
+    alone = re.fullmatch(r"\s*-\s*(?:[^\w\s]\s*)?", raw_before)
+    in_parens = raw_before.rstrip().endswith("(") and after.startswith(")")
+    negative = in_parens or bool(touching or alone) or (after.startswith("-") and not no_cents)
     s = re.sub(r"[^\d.,]", "", m.group().rstrip(".,'"))
+    if no_cents:  # the comma was the decimal separator, so any "." groups thousands
+        s = s.replace(".", "").replace(",", "")
     if "." in s and "," in s:
         dec = "." if s.rfind(".") > s.rfind(",") else ","
         thou = "," if dec == "." else "."
         s = s.replace(thou, "").replace(dec, ".")
     elif "," in s:
         parts = s.split(",")
-        s = s.replace(",", ".") if len(parts) == 2 and len(parts[1]) == 2 else s.replace(",", "")
+        s = s.replace(",", ".") if len(parts) == 2 and len(parts[1]) in (1, 2) else s.replace(",", "")
     elif s.count(".") > 1:
         s = s.replace(".", "")
     if not re.fullmatch(r"\d+(\.\d+)?", s):

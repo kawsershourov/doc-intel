@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+import pytest
 from sqlalchemy import func, select
 
 from app.db.models import Document, Invoice, ProcessingEvent, ValidationIssue
@@ -184,10 +185,8 @@ async def test_cancelled_job_marks_document_failed(db_session, settings, tmp_pat
                                             embedder=HashEmbedder()))
     await asyncio.wait_for(started.wait(), 30)
     task.cancel()
-    try:
+    with pytest.raises(asyncio.CancelledError):  # the cancellation must still propagate to arq
         await task
-    except asyncio.CancelledError:
-        pass
     await db_session.refresh(doc)
     assert doc.status == "failed" and doc.error_code == "WORKER_INTERRUPTED"
 
