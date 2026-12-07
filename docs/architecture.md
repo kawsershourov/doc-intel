@@ -68,7 +68,7 @@ sequenceDiagram
     Q->>W: process_document(id)
     W->>DB: status=processing, attempts+1, clear old pages/invoices
     W->>FS: read file
-    W->>W: text layer per page; OCR pages with < 30 chars (batches of 16, process pool)
+    W->>W: text layer per page, OCR for pages with fewer than 30 characters (batches of 16, process pool)
     W->>DB: processed_pages after each batch (live progress)
     W->>W: segment pages into invoices (header + invoice number)
     par up to LLM_CONCURRENCY segments
@@ -78,7 +78,7 @@ sequenceDiagram
     W->>W: grounding: values whose evidence is not in the text → null + UNGROUNDED_VALUE
     W->>W: validation rules + duplicate lookup → issues, needs_review
     W->>W: embed search text (fastembed)
-    W->>DB: invoices, line_items, validation_issues, embedding; status=completed
+    W->>DB: invoices, line_items, validation_issues, embedding, status=completed
     B->>A: GET /api/documents/{id}/results
     B->>A: PATCH /api/invoices/{id} (correction)
     A->>DB: corrections audit row, revalidate, re-embed
