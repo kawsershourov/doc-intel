@@ -17,7 +17,7 @@ Measured on the build machine (8-core, 8 GB laptop), with the offline rule-based
 
 | | Result |
 |---|---|
-| Tests | 267 backend (94 % coverage) + 32 frontend + 1 end-to-end, all passing ([details](docs/test-results.md)) |
+| Tests | 268 backend (94 % coverage) + 32 frontend + 1 end-to-end, all passing ([details](docs/test-results.md)) |
 | Labelled evaluation set | 57 files (125 invoices) + one 1,000-page PDF (250 invoices) |
 | Documents with the expected outcome (incl. 5 corrupt or encrypted files failing with the right code) | 100 % |
 | Field accuracy: spreadsheets / classic layout / modern layout | 100 % / 96.5 % / 23.5 % (the modern layout is what the LLM is for) |
@@ -65,6 +65,7 @@ A `docker-compose.yml` with Dockerfiles is included for reviewers who prefer con
 | `LLM_PROVIDER` | `anthropic` | `anthropic`, `openai` or `heuristic` (offline, rule-based) |
 | `LLM_MODEL` | `claude-opus-5-5` for Anthropic | Any model id from that provider; `claude-sonnet-5-5` costs less |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | – | Credentials for the chosen provider |
+| `OPENAI_BASE_URL` | – | Optional OpenAI-compatible gateway for `LLM_PROVIDER=openai` (for example OpenRouter or OpenCode, to run DeepSeek and other models) |
 | `LLM_CONCURRENCY` | `4` | Parallel extraction calls per document |
 | `EMBEDDING_BACKEND` | `fastembed` | Local `bge-small-en-v1.5`; `hash` is for tests only |
 | `DATABASE_URL`, `REDIS_URL` | localhost | Connection strings |

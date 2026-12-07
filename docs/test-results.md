@@ -4,7 +4,7 @@ Real output from the build machine (macOS, Apple silicon, 8 cores, 8 GB RAM; Pyt
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit + API (Postgres `docintel_test`, no network) | `cd backend && pytest --cov=app` | **267 passed**, 1 deselected (the slow test below); coverage **94 %** |
+| Backend unit + API (Postgres `docintel_test`, no network) | `cd backend && pytest --cov=app` | **268 passed**, 1 deselected (the slow test below); coverage **94 %** |
 | Backend slow test (real fastembed model) | `pytest -m slow` | **1 passed** (`test_fastembed_semantic_quality`) |
 | Lint | `ruff check app tests eval` | clean |
 | Frontend unit (Vitest + Testing Library) | `cd frontend && npm test` | **32 passed** in 9 files |
@@ -22,7 +22,7 @@ Real output from the build machine (macOS, Apple silicon, 8 cores, 8 GB RAM; Pyt
 | `unit/test_spreadsheet.py` | 13 | multi-sheet XLSX, XLS, CSV with `;` and cp1252, header-row detection, column synonyms, empty sheets, corrupt XLSX, registers and line-item sheets, an "Amount" column as the total, day-first and month-first date columns, ambiguous dates sent to review |
 | `unit/test_segment.py` | 20 | multi-invoice PDFs, continuation pages, repeated headers, garbled invoice numbers, label words never read as invoice numbers, tabular headers |
 | `unit/test_extraction_schema.py` | 51 | money and date parsing in every convention, one-number rule, signs (label dashes, Unicode minus, trailing minus), `,-` amounts, currency detection, schema |
-| `unit/test_extract.py` | 34 | prompt rules, strict schema, grounding (invented values nulled; dates must be dates in the text; invoice numbers exact; amounts among several numbers on a line), retries, Claude and OpenAI providers with stubbed SDKs (structured output, bad JSON, refusals), provider switch, heuristic rules |
+| `unit/test_extract.py` | 35 | prompt rules, strict schema, grounding (invented values nulled; dates must be dates in the text; invoice numbers exact; amounts among several numbers on a line), retries, Claude and OpenAI providers with stubbed SDKs (structured output, bad JSON, refusals), provider switch, configurable OpenAI-compatible endpoint, heuristic rules |
 | `unit/test_validation.py` | 13 | every validation rule, tolerance, review routing |
 | `unit/test_pipeline_service.py` | 14 | full pipeline on a database: digital, multi-invoice and XLSX files, corrupt file, maths error, duplicate invoice and duplicate file, idempotent rerun, partial extraction failure, scrubbed paths, a cancelled job recorded as failed, stale documents marked lost |
 | `unit/test_search.py` | 9 | keyword, semantic, hybrid (RRF), filters |
@@ -53,7 +53,7 @@ app/api/routes/jobs.py                              50      0   100%
 app/api/routes/reconciliation.py                    67      1    99%
 app/api/routes/search.py                            22      0   100%
 app/api/schemas.py                                  82      0   100%
-app/config.py                                       35      0   100%
+app/config.py                                       36      0   100%
 app/db/__init__.py                                   0      0   100%
 app/db/models.py                                   140      0   100%
 app/db/session.py                                   13      3    77%
@@ -96,7 +96,7 @@ app/validation/rules.py                             57      1    98%
 app/worker/__init__.py                               0      0   100%
 app/worker/tasks.py                                 64      0   100%
 --------------------------------------------------------------------
-TOTAL                                             2443    137    94%
+TOTAL                                             2444    137    94%
 ```
 
 Coverage traces SQLAlchemy's async greenlets (`concurrency = ["greenlet", "thread"]` in `pyproject.toml`); before that setting was added, lines after a database `await` were not counted and the total read 90 %. The lowest figures are the two hosted LLM providers (67–74 %): the untested lines are SDK error branches that need a live API to trigger. `db/session.py` and `main.py` are exercised through the API tests, but their startup and shutdown hooks are not.
