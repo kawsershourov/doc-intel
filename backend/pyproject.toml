@@ -73,3 +73,7 @@ ignore = ["B008", "UP046", "RUF001", "RUF002", "RUF003", "S311", "ASYNC240"]
 "tests/**" = ["S", "ASYNC230", "SIM115", "RUF059", "C408", "B905", "E501", "RUF005"]
 "eval/**" = ["S", "E501"]  # layout code reads better unwrapped
 "alembic/**" = ["E501", "I001"]
+
+[tool.coverage.run]
+# SQLAlchemy async runs DB calls in greenlets; without this, coverage loses lines after an await.
+concurrency = ["greenlet", "thread"]

@@ -1,7 +1,7 @@
 {
  "provider": "heuristic",
  "model": null,
- "ran_at": "2026-12-06T06:19:38+00:00",
+ "ran_at": "2026-12-07T03:05:01+00:00",
  "machine": {
   "platform": "macOS-27.2-arm64-arm-64bit",
   "machine": "arm64",
@@ -23,7 +23,7 @@
   },
   "fields": {
    "per_field": {
-    "invoice_number": 0.872,
+    "invoice_number": 0.952,
     "invoice_date": 0.848,
     "supplier_name": 0.712,
     "customer_name": 0.856,
@@ -32,7 +32,7 @@
     "total": 0.848,
     "currency": 0.896
    },
-   "overall": 0.853,
+   "overall": 0.863,
    "n_invoices": 125
   },
   "hallucination": {
@@ -81,66 +81,66 @@
   "timing": {
    "all": {
     "n": 57,
-    "mean_s": 0.6350749363666278,
-    "p50_s": 0.10929958301130682,
-    "p95_s": 2.705443650193047,
-    "per_page_mean_s": 0.44747868886574554
+    "mean_s": 0.6325964627863039,
+    "p50_s": 0.11421637499006465,
+    "p95_s": 2.6395314912311734,
+    "per_page_mean_s": 0.4442576041519948
    },
    "corrupt": {
     "n": 5,
-    "mean_s": 0.007827000197721645,
-    "p50_s": 0.000672166992444545,
-    "p95_s": 0.025387766800122332,
+    "mean_s": 0.008502308395691216,
+    "p50_s": 0.0006259999936446548,
+    "p95_s": 0.026983858377207067,
     "per_page_mean_s": null
    },
    "csv": {
     "n": 5,
-    "mean_s": 0.07767401639721357,
-    "p50_s": 0.07597404098487459,
-    "p95_s": 0.1050443080079276,
-    "per_page_mean_s": 0.07767401639721357
+    "mean_s": 0.08988438338274136,
+    "p50_s": 0.08352629200089723,
+    "p95_s": 0.1227304749772884,
+    "per_page_mean_s": 0.08988438338274136
    },
    "digital_pdf": {
     "n": 15,
-    "mean_s": 0.07589615826533797,
-    "p50_s": 0.05934612499549985,
-    "p95_s": 0.16422299998230305,
-    "per_page_mean_s": 0.0488532557724587
+    "mean_s": 0.07619714193278923,
+    "p50_s": 0.05868320900481194,
+    "p95_s": 0.1583416207984556,
+    "per_page_mean_s": 0.04955911155007521
    },
    "photo": {
     "n": 10,
-    "mean_s": 0.5847856957960176,
-    "p50_s": 0.5498952505004127,
-    "p95_s": 0.8040247315424496,
-    "per_page_mean_s": 0.5847856957960176
+    "mean_s": 0.5577709375880658,
+    "p50_s": 0.4972580834873952,
+    "p95_s": 0.7795340250071605,
+    "per_page_mean_s": 0.5577709375880658
    },
    "scanned_pdf": {
     "n": 10,
-    "mean_s": 2.216203270701226,
-    "p50_s": 2.632297270494746,
-    "p95_s": 3.1655565561028203,
-    "per_page_mean_s": 1.3678110332519282
+    "mean_s": 2.2041660708026027,
+    "p50_s": 2.5700608335027937,
+    "p95_s": 3.244106018907042,
+    "per_page_mean_s": 1.3615554624499056
    },
    "tiff": {
     "n": 3,
-    "mean_s": 1.9567222780024167,
-    "p50_s": 1.9266662500158418,
-    "p95_s": 2.0730278130999067,
-    "per_page_mean_s": 0.6522407593341389
+    "mean_s": 1.9945736803347245,
+    "p50_s": 1.8489559580339119,
+    "p95_s": 2.3022705086157655,
+    "per_page_mean_s": 0.6648578934449082
    },
    "xls": {
     "n": 3,
-    "mean_s": 0.08194915299342635,
-    "p50_s": 0.06431424999027513,
-    "p95_s": 0.12190082559827714,
-    "per_page_mean_s": 0.08194915299342635
+    "mean_s": 0.09617798600811511,
+    "p50_s": 0.06672270799754187,
+    "p95_s": 0.15442392079276032,
+    "per_page_mean_s": 0.09617798600811511
    },
    "xlsx": {
     "n": 6,
-    "mean_s": 0.08456999299717911,
-    "p50_s": 0.07933385450451169,
-    "p95_s": 0.11138238498097053,
-    "per_page_mean_s": 0.06986431249727805
+    "mean_s": 0.08858045133335206,
+    "p50_s": 0.08207031301571988,
+    "p95_s": 0.11738983321993146,
+    "per_page_mean_s": 0.07203586450001846
    }
   }
  },
@@ -152,7 +152,7 @@
    "line_f1": null,
    "invoices": 0,
    "missing": 0,
-   "mean_s": 0.007827000197721645,
+   "mean_s": 0.008502308395691216,
    "per_page_s": null
   },
   "csv": {
@@ -162,8 +162,8 @@
    "line_f1": null,
    "invoices": 27,
    "missing": 0,
-   "mean_s": 0.07767401639721357,
-   "per_page_s": 0.07767401639721357
+   "mean_s": 0.08988438338274136,
+   "per_page_s": 0.08988438338274136
   },
   "digital_pdf": {
    "files": 15,
@@ -172,38 +172,38 @@
    "line_f1": 0.38095238095238093,
    "invoices": 21,
    "missing": 0,
-   "mean_s": 0.07589615826533797,
-   "per_page_s": 0.0488532557724587
+   "mean_s": 0.07619714193278923,
+   "per_page_s": 0.04955911155007521
   },
   "photo": {
    "files": 10,
    "success_rate": 1.0,
-   "field_accuracy": 0.5625,
+   "field_accuracy": 0.6,
    "line_f1": 0.41969696969696973,
    "invoices": 10,
    "missing": 0,
-   "mean_s": 0.5847856957960176,
-   "per_page_s": 0.5847856957960176
+   "mean_s": 0.5577709375880658,
+   "per_page_s": 0.5577709375880658
   },
   "scanned_pdf": {
    "files": 10,
    "success_rate": 1.0,
-   "field_accuracy": 0.6339285714285714,
+   "field_accuracy": 0.6785714285714286,
    "line_f1": 0.6428571428571429,
    "invoices": 14,
    "missing": 0,
-   "mean_s": 2.216203270701226,
-   "per_page_s": 1.3678110332519282
+   "mean_s": 2.2041660708026027,
+   "per_page_s": 1.3615554624499056
   },
   "tiff": {
    "files": 3,
    "success_rate": 1.0,
-   "field_accuracy": 0.6805555555555556,
+   "field_accuracy": 0.7083333333333334,
    "line_f1": 0.6666666666666666,
    "invoices": 9,
    "missing": 0,
-   "mean_s": 1.9567222780024167,
-   "per_page_s": 0.6522407593341389
+   "mean_s": 1.9945736803347245,
+   "per_page_s": 0.6648578934449082
   },
   "xls": {
    "files": 3,
@@ -212,8 +212,8 @@
    "line_f1": null,
    "invoices": 12,
    "missing": 0,
-   "mean_s": 0.08194915299342635,
-   "per_page_s": 0.08194915299342635
+   "mean_s": 0.09617798600811511,
+   "per_page_s": 0.09617798600811511
   },
   "xlsx": {
    "files": 6,
@@ -222,16 +222,16 @@
    "line_f1": 1.0,
    "invoices": 32,
    "missing": 0,
-   "mean_s": 0.08456999299717911,
-   "per_page_s": 0.06986431249727805
+   "mean_s": 0.08858045133335206,
+   "per_page_s": 0.07203586450001846
   }
  },
  "big_pdf": {
   "file": "big-1000-pages.pdf",
   "status": "completed",
   "pages": 1000,
-  "wall_s": 97.32919450002373,
-  "pages_per_s": 10.27440949385188,
+  "wall_s": 93.01388891600072,
+  "pages_per_s": 10.751082571153251,
   "invoices_found": 250,
   "invoices_labelled": 250,
   "field_accuracy": 0.9975,
@@ -247,7 +247,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.12829933399916627,
+   "seconds": 0.16416849999222904,
    "pages": 1,
    "invoices": [
     {
@@ -352,7 +352,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.11636208297568373,
+   "seconds": 0.11981612496310845,
    "pages": 1,
    "invoices": [
     {
@@ -419,7 +419,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.06415895800455473,
+   "seconds": 0.058352500025648624,
    "pages": 1,
    "invoices": [
     {
@@ -492,7 +492,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 3.3633986249915324,
+   "seconds": 3.634170500037726,
    "pages": 2,
    "invoices": [
     {
@@ -558,7 +558,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.05323387499083765,
+   "seconds": 0.06672270799754187,
    "pages": 1,
    "invoices": [
     {
@@ -688,7 +688,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.08002487500198185,
+   "seconds": 0.08842408400960267,
    "pages": 2,
    "invoices": [
     {
@@ -887,7 +887,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 1.2277912080171518,
+   "seconds": 1.241063249995932,
    "pages": 1,
    "invoices": [
     {
@@ -930,12 +930,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 2.6226467080123257,
+   "seconds": 2.533092458965257,
    "pages": 2,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -959,10 +959,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "INV97988"
-      ],
       "invoice_date": [
        null,
        "2026-10-08"
@@ -1003,7 +999,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.04503949999343604,
+   "seconds": 0.04993362497771159,
    "pages": 1,
    "invoices": [
     {
@@ -1091,7 +1087,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.06292950001079589,
+   "seconds": 0.06912083399947733,
    "pages": 1,
    "invoices": [
     {
@@ -1134,7 +1130,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.45628420799039304,
+   "seconds": 0.4832202919642441,
    "pages": 1,
    "invoices": [
     {
@@ -1179,12 +1175,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 1.2487188749946654,
+   "seconds": 1.2854946249863133,
    "pages": 1,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -1205,10 +1201,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "2026/90529"
-      ],
       "invoice_date": [
        null,
        "2026-11-23"
@@ -1245,7 +1237,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.07864283400704153,
+   "seconds": 0.07571654202183709,
    "pages": 1,
    "invoices": [
     {
@@ -1388,12 +1380,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 2.0892902089981362,
+   "seconds": 2.3526387920137495,
    "pages": 3,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -1415,10 +1407,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "INV-2026-75539"
-      ],
       "invoice_date": [
        null,
        "2026-03-16"
@@ -1470,7 +1458,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "S1041234",
        "SI041234"
       ],
       "invoice_date": [
@@ -1497,7 +1485,7 @@
     },
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -1518,10 +1506,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "INV24596"
-      ],
       "invoice_date": [
        null,
        "2026-06-20"
@@ -1558,7 +1542,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 2.6419478329771664,
+   "seconds": 2.6070292080403306,
    "pages": 2,
    "invoices": [
     {
@@ -1631,7 +1615,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 1.3679447500035167,
+   "seconds": 1.3130080410046503,
    "pages": 1,
    "invoices": [
     {
@@ -1676,7 +1660,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.0700337500020396,
+   "seconds": 0.07688662497093901,
    "pages": 1,
    "invoices": [
     {
@@ -1798,7 +1782,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.09644329099683091,
+   "seconds": 0.1101109579904005,
    "pages": 2,
    "invoices": [
     {
@@ -1985,12 +1969,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.5201787920086645,
+   "seconds": 0.508082749962341,
    "pages": 1,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -2013,10 +1997,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "2026/40976"
-      ],
       "invoice_date": [
        null,
        "2026-06-22"
@@ -2057,7 +2037,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 2.7037054169923067,
+   "seconds": 2.629032666038256,
    "pages": 2,
    "invoices": [
     {
@@ -2083,7 +2063,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "S$1053855",
        "SI053855"
       ],
       "supplier_name": [
@@ -2138,7 +2118,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.45553166599711403,
+   "seconds": 0.46568974998081103,
    "pages": 1,
    "invoices": [
     {
@@ -2183,7 +2163,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.05369729199446738,
+   "seconds": 0.05349974997807294,
    "pages": 1,
    "invoices": [
     {
@@ -2228,7 +2208,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.6320898749982007,
+   "seconds": 0.600443749979604,
    "pages": 1,
    "invoices": [
     {
@@ -2256,7 +2236,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "$1010215",
        "SI010215"
       ],
       "invoice_date": [
@@ -2295,7 +2275,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.06669162501930259,
+   "seconds": 0.06669116602279246,
    "pages": 1,
    "invoices": [
     {
@@ -2375,7 +2355,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.08802320799441077,
+   "seconds": 0.08352629200089723,
    "pages": 1,
    "invoices": [
     {
@@ -2518,7 +2498,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.06208554201293737,
+   "seconds": 0.06594300002325326,
    "pages": 1,
    "invoices": [
     {
@@ -2558,12 +2538,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.5796117089921609,
+   "seconds": 0.48581487499177456,
    "pages": 1,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -2586,10 +2566,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "2026/35765"
-      ],
       "invoice_date": [
        null,
        "2026-09-05"
@@ -2630,12 +2606,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 2.712396582996007,
+   "seconds": 2.681526792002842,
    "pages": 2,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -2657,10 +2633,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "SI005030"
-      ],
       "invoice_date": [
        null,
        "2026-08-23"
@@ -2701,7 +2673,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.05953170798602514,
+   "seconds": 0.06541679200017825,
    "pages": 2,
    "invoices": [
     {
@@ -2741,7 +2713,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.04958358299336396,
+   "seconds": 0.054911417013499886,
    "pages": 1,
    "invoices": [
     {
@@ -2812,7 +2784,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.05302320802002214,
+   "seconds": 0.06512958300299942,
    "pages": 2,
    "invoices": [
     {
@@ -2857,12 +2829,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 2.9237495830166154,
+   "seconds": 2.7673605419695377,
    "pages": 2,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -2884,10 +2856,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "INV40652"
-      ],
       "invoice_date": [
        null,
        "2026-07-27"
@@ -2916,7 +2884,7 @@
     },
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -2938,10 +2906,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "INV56450"
-      ],
       "invoice_date": [
        null,
        "2026-03-18"
@@ -2982,7 +2946,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.07597404098487459,
+   "seconds": 0.12485899997409433,
    "pages": 1,
    "invoices": [
     {
@@ -3104,7 +3068,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.04964149999432266,
+   "seconds": 0.05868320900481194,
    "pages": 1,
    "invoices": [
     {
@@ -3175,7 +3139,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.19432737497845665,
+   "seconds": 0.1912819590070285,
    "pages": 4,
    "invoices": [
     {
@@ -3284,7 +3248,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 1.349733125010971,
+   "seconds": 1.3498826249851845,
    "pages": 1,
    "invoices": [
     {
@@ -3324,7 +3288,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.5019950410060119,
+   "seconds": 0.48643341701244935,
    "pages": 1,
    "invoices": [
     {
@@ -3373,7 +3337,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.06431424999027513,
+   "seconds": 0.05764275003457442,
    "pages": 1,
    "invoices": [
     {
@@ -3453,7 +3417,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.8663981249846984,
+   "seconds": 0.8340146249975078,
    "pages": 1,
    "invoices": [
     {
@@ -3509,7 +3473,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.4674173329840414,
+   "seconds": 0.455660582985729,
    "pages": 1,
    "invoices": [
     {
@@ -3558,7 +3522,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.05270066700177267,
+   "seconds": 0.05200570897432044,
    "pages": 1,
    "invoices": [
     {
@@ -3598,7 +3562,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 1.9266662500158418,
+   "seconds": 1.8489559580339119,
    "pages": 3,
    "invoices": [
     {
@@ -3624,7 +3588,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "$1000905",
        "SI000905"
       ]
      }
@@ -3689,7 +3653,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.10929958301130682,
+   "seconds": 0.11421637499006465,
    "pages": 1,
    "invoices": [
     {
@@ -3874,7 +3838,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.06925524998223409,
+   "seconds": 0.07072383299237117,
    "pages": 1,
    "invoices": [
     {
@@ -3996,7 +3960,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.6405596249969676,
+   "seconds": 0.5454027089872397,
    "pages": 1,
    "invoices": [
     {
@@ -4038,7 +4002,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.058979875000659376,
+   "seconds": 0.05430654197698459,
    "pages": 2,
    "invoices": [
     {
@@ -4083,7 +4047,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.05724112500320189,
+   "seconds": 0.05122279201168567,
    "pages": 1,
    "invoices": [
     {
@@ -4149,7 +4113,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.05934612499549985,
+   "seconds": 0.05755924998084083,
    "pages": 1,
    "invoices": [
     {
@@ -4194,7 +4158,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.10987479100003839,
+   "seconds": 0.10129945899825543,
    "pages": 3,
    "invoices": [
     {
@@ -4319,7 +4283,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.15132112498395145,
+   "seconds": 0.14422433299478143,
    "pages": 3,
    "invoices": [
     {
@@ -4420,12 +4384,12 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 0.727790584001923,
+   "seconds": 0.712946625018958,
    "pages": 1,
    "invoices": [
     {
      "correct": {
-      "invoice_number": false,
+      "invoice_number": true,
       "invoice_date": false,
       "supplier_name": false,
       "customer_name": false,
@@ -4447,10 +4411,6 @@
      "matched": true,
      "needs_review": true,
      "wrong": {
-      "invoice_number": [
-       null,
-       "INV-2026-71266"
-      ],
       "invoice_date": [
        null,
        "2026-06-23"
@@ -4487,7 +4447,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 1.8542103749932721,
+   "seconds": 1.782126290956512,
    "pages": 3,
    "invoices": [
     {
@@ -4588,7 +4548,7 @@
    "status": "failed",
    "error_code": "CORRUPT_FILE",
    "stage": null,
-   "seconds": 0.0076423340069595724,
+   "seconds": 0.009581791993696243,
    "pages": 0,
    "invoices": [],
    "missing_invoices": 0,
@@ -4604,7 +4564,7 @@
    "status": "failed",
    "error_code": "ENCRYPTED_PDF",
    "stage": null,
-   "seconds": 0.029824124998413026,
+   "seconds": 0.03133437497308478,
    "pages": 0,
    "invoices": [],
    "missing_invoices": 0,
@@ -4620,7 +4580,7 @@
    "status": "failed",
    "error_code": "EMPTY_FILE",
    "stage": "upload",
-   "seconds": 0.0004078329948242754,
+   "seconds": 0.0004230419872328639,
    "pages": 0,
    "invoices": [],
    "missing_invoices": 0,
@@ -4635,7 +4595,7 @@
    "status": "failed",
    "error_code": "UNSUPPORTED_TYPE",
    "stage": "upload",
-   "seconds": 0.000588541995966807,
+   "seconds": 0.0005463330307975411,
    "pages": 0,
    "invoices": [],
    "missing_invoices": 0,
@@ -4650,7 +4610,7 @@
    "status": "failed",
    "error_code": "CORRUPT_FILE",
    "stage": "upload",
-   "seconds": 0.000672166992444545,
+   "seconds": 0.0006259999936446548,
    "pages": 0,
    "invoices": [],
    "missing_invoices": 0,
@@ -4665,7 +4625,7 @@
    "status": "completed",
    "error_code": null,
    "stage": null,
-   "seconds": 97.32919450002373,
+   "seconds": 93.01388891600072,
    "pages": 1000,
    "invoices": [
     {
@@ -5705,7 +5665,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "S$I052975",
        "SI052975"
       ]
      }
@@ -5941,7 +5901,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "$1026191",
        "SI026191"
       ]
      }
@@ -7326,7 +7286,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "S$1040597",
        "SI040597"
       ]
      }
@@ -7561,7 +7521,7 @@
      "needs_review": true,
      "wrong": {
       "invoice_number": [
-       null,
+       "$1071263",
        "SI071263"
       ]
      }

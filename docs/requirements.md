@@ -25,12 +25,12 @@ Each requirement from the assignment (Task 1.3) points to where it is built and 
 | 4.1 | Upload single and multiple files | `POST /api/documents` | `test_documents_api.py`, e2e |
 | 4.2 | Status and progress, extraction results, search, update after review | `api/routes/` | `test_documents_api.py`, `test_invoices_api.py`, `test_jobs_search_api.py` |
 | 4.3 | Background processing, retries, reprocess failed jobs | arq worker `worker/tasks.py`, reprocess routes | `test_worker.py`, `test_jobs_search_api.py` |
-| 4.4 | Authentication, rate limiting, input validation | `security.py` | `test_documents_api.py` (401, 429, 422) |
+| 4.4 | Authentication, rate limiting, input validation | `security.py` (`RequestGuard`: key, rate limit and size checked before the body is read) | `test_documents_api.py` (401, 429, 422), `test_request_guard.py` |
 | **T5** | **Database and search** | | |
 | 5.1 | Store metadata, results, validation, history, corrections | `db/models.py`, migration 0001 | `test_models.py`, API tests |
 | 5.2 | Keyword and semantic search; filters | `search/service.py` (tsvector GIN, pgvector HNSW, RRF) | `test_search.py`, `test_jobs_search_api.py`, e2e |
 | **T6** | **Frontend** | | |
-| 6.1 | Upload, live progress, results, edit, review queue, search | `frontend/src` | Vitest (31 tests), Playwright e2e, browser walkthrough |
+| 6.1 | Upload, live progress, results, edit, review queue, search | `frontend/src` | Vitest (32 tests), Playwright e2e, browser walkthrough |
 | **T7** | **Testing and evaluation** | | |
 | 7.1 | Tests for processing, extraction, validation, API, failures | `backend/tests`, `frontend/tests`, `frontend/e2e` | `docs/test-results.md` |
 | 7.2 | Accuracy, success and failure rates, processing time, with real metrics | `backend/eval/` | `docs/evaluation-report.md` |

@@ -13,7 +13,7 @@
      |---|---|---|
      | Classic (labelled "Invoice No:", "From:", "Total:") | 96.5% | 18 |
      | Receipt | 81.6% | 19 |
-     | Modern two-column (labels above or beside values, "Billed to", "Amount due") | 16.2% | 17 |
+     | Modern two-column (labels above or beside values, "Billed to", "Amount due") | 23.5% | 17 |
 
    - By file type, the classic layout scores 100% as digital PDF, 100% as a scanned PDF, 95.8% as fax TIFF and 83.3% as a phone photo. OCR costs little; the layout costs almost everything.
    - The modern layout is the case the LLM provider exists for, and the first thing an LLM run should confirm.
@@ -26,7 +26,7 @@
    - The remaining arithmetic alarms on clean invoices all come from phone photos (two of the three low-quality ones and one normal one), where OCR misread an amount, for example a decimal comma read as a digit. There the alarm is right: the extracted numbers really are inconsistent, and the invoice should go to a person.
    - The one planted defect that did **not** reach the review queue is a missing customer in a spreadsheet. It was flagged (`MISSING_FIELD`), but customer is an optional field, so the rules raise a warning, which by design does not queue an invoice. If a missing customer should block approval, make it an error in `validation/rules.py`.
 6. **Review load is all from document pages.** None of the 61 clean spreadsheet invoices went to review; all 49 clean invoices read from PDF pages, scans and photos did. This is deliberate: the rule-based extractor reports a fixed confidence of 0.6, below the 0.7 review threshold, so nothing it reads from a page is trusted without a person. How much an LLM provider, with real per-field confidence, cuts this load is the main question for the LLM run.
-7. **The 1,000-page PDF.** The final run took 97 s (10.3 pages/s) on an 8-core, 8 GB laptop. Earlier runs measured 137–140 s while the test suite was running on the same machine, so expect that range under load. 950 of its pages have a text layer and 50 are scanned page images, OCR'd at 300 DPI in parallel. Memory stayed flat because pages are processed in batches of 16. All 250 invoices were found with the right page ranges.
+7. **The 1,000-page PDF.** The final run took 93 s (10.8 pages/s) on an 8-core, 8 GB laptop. Earlier runs measured 137–140 s while the test suite was running on the same machine, so expect that range under load. 950 of its pages have a text layer and 50 are scanned page images, OCR'd at 300 DPI in parallel. Memory stayed flat because pages are processed in batches of 16. All 250 invoices were found with the right page ranges.
 
 ## Bugs the first run found, and what changed
 
@@ -34,7 +34,7 @@ The first full run (kept at `docs/eval/history/heuristic-first-run.json`) expose
 
 | | First run | Final |
 |---|---|---|
-| Field accuracy | 81.1% | 85.3% |
+| Field accuracy | 81.1% | 86.3% |
 | Invoices not found | 2 (plus 4 in the 1,000-page PDF) | 0 |
 | False `TOTAL_MISMATCH` alarms on clean invoices | 17 of 110 | 2 of 110 |
 
@@ -44,6 +44,8 @@ The four defects:
 2. **Tax rate read as part of the tax amount** in the rule-based extractor ("VAT 15% …").
 3. **Line items ending in a currency sign** ("160,39 €") were dropped by the rule-based line parser.
 4. **A scanned page whose invoice number OCR garbled** ("SI053855" read as "S$I053855") was treated as a continuation page, which merged two invoices. A page that carries an "Invoice No" label now always starts a new invoice.
+
+The final code review then found that a label word such as "INVOICE" or "DATE" could be read as the invoice number (on the modern layout's header row), plus weaknesses in grounding and in the money parser. Those fixes, each with its own new unit test, raised invoice-number accuracy from 87.2% to 95.2% and the modern layout from 16.2% to 23.5%; nothing else moved.
 
 Fixing bugs found on the evaluation set carries a risk of tuning to that set. The fixes are format rules (number parsing, currency signs, a header label) rather than anything specific to one layout, but the honest test is new data. The modern layout was deliberately **not** "fixed" with more rules; that is the LLM's job.
 
