@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.config import Settings, get_settings
 from app.db.session import make_engine
-from app.security import limiter, require_api_key, security_headers
+from app.security import RequestGuard, limiter, require_api_key, security_headers
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -46,6 +46,8 @@ def create_app(settings: Settings | None = None, *, session_factory: Any = None,
     app.state.embedder = embedder
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+    app.add_middleware(RequestGuard, api_key=settings.api_key, open_paths=("/api/health",),
+                       max_body_bytes=int(settings.max_request_mb * 1024 * 1024))
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"],
                        allow_headers=["X-API-Key", "Content-Type"], allow_credentials=False)
 

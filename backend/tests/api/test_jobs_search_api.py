@@ -94,3 +94,16 @@ async def test_reprocess_recovers_a_stale_processing_document(client, tmp_path, 
                                                      updated_at=datetime.now(UTC) - timedelta(hours=2)))
     await db_session.commit()
     assert (await client.post("/api/jobs/reprocess-failed")).json() == {"requeued": 1}
+
+
+async def test_reprocess_refuses_to_discard_corrections_unless_forced(client, process, tmp_path):
+    doc_id = await _upload(client, make_invoice_pdf(tmp_path / "d.pdf", [make_invoice(4)]))
+    await process(doc_id)
+    inv = (await client.get(f"/api/documents/{doc_id}/results")).json()["invoices"][0]
+    r = await client.patch(f"/api/invoices/{inv['id']}", json={"fields": {"customer_name": "Globex"}})
+    assert r.status_code == 200, r.text
+    r = await client.post(f"/api/documents/{doc_id}/reprocess")
+    assert r.status_code == 409 and "correction" in r.json()["detail"].lower()
+    assert (await client.get(f"/api/invoices/{inv['id']}/corrections")).json()  # audit trail still there
+    r = await client.post(f"/api/documents/{doc_id}/reprocess", params={"force": "true"})
+    assert r.status_code == 202

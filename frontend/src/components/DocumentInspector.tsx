@@ -101,6 +101,11 @@ export function DocumentInspector() {
               className="rounded border border-failed/50 px-3 py-1 text-sm font-medium text-failed hover:bg-failed/10 disabled:opacity-50">
               Reprocess
             </button>
+            {rerun.isError && (
+              <p className="basis-full text-sm text-failed">
+                Reprocess was refused: {rerun.error instanceof ApiError ? rerun.error.message : "the server could not be reached."}
+              </p>
+            )}
           </div>
         )}
         {d.warnings.length > 0 && (

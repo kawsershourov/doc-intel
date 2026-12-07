@@ -36,6 +36,7 @@ class Settings(BaseSettings):
 
     # Processing limits
     max_upload_mb: float = 200
+    max_request_mb: float = 1000  # whole upload request; refused before the body is read
     max_files_per_request: int = 50
     max_pdf_pages: int = 2000
     ocr_min_chars: int = 30

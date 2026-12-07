@@ -84,7 +84,7 @@ sequenceDiagram
     A->>DB: corrections audit row, revalidate, re-embed
 ```
 
-Every stage writes a `processing_events` row with its duration. A failure records the stage, the error code and a message with server paths removed, then sets `status=failed`. `POST /api/documents/{id}/reprocess` and `POST /api/jobs/reprocess-failed` queue the job again; reprocessing replaces the extracted rows and keeps the event history.
+Every stage writes a `processing_events` row with its duration. A failure records the stage, the error code and a message with server paths removed, then sets `status=failed`. `POST /api/documents/{id}/reprocess` and `POST /api/jobs/reprocess-failed` queue the job again; reprocessing replaces the extracted rows and keeps the event history, and it is refused while reviewers' corrections exist unless `force=true`. A job cancelled at the worker's time limit is recorded as `WORKER_INTERRUPTED`. A document left `processing` by a crashed worker (older than the job time limit) is marked `WORKER_LOST` at worker startup, every 10 minutes, and on any reprocess call, so it can always be retried.
 
 ## Pipeline stages
 
@@ -102,7 +102,7 @@ Every stage writes a `processing_events` row with its duration. A failure record
 - **FastAPI, Python end to end:** OCR, PDF, spreadsheets, embeddings and the LLM SDKs are all Python, so the API and the worker share one codebase and one test suite. Async FastAPI keeps the API responsive while the worker does the CPU work.
 - **Postgres + pgvector, no separate vector database:** the corpus is small (one vector per invoice), filters need SQL anyway, and a single store removes a whole class of consistency problems. HNSW handles millions of rows before a dedicated engine would pay off.
 - **A queue, not background threads:** uploads return immediately, a crashing parser cannot take the API down, and adding throughput means adding worker processes.
-- **Grounding before trust:** the model must quote its evidence; values the source text does not support are dropped and flagged. That is the main defence against invented numbers, and validation then catches arithmetic the document itself gets wrong.
+- **Grounding before trust:** the model must quote its evidence; values the source text does not support are dropped and flagged. Amounts must appear as a number in the text, dates as a date in the text (either reading of 05/03), and invoice numbers exactly (ignoring only spacing and case); only names are matched fuzzily. That is the main defence against invented numbers, and validation then catches arithmetic the document itself gets wrong.
 - **Local embeddings:** semantic search works offline and costs nothing per query; switching to a hosted embedding model is a change to one class.
 
 ## Scaling notes

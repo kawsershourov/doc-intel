@@ -69,7 +69,7 @@ A `docker-compose.yml` with Dockerfiles is included for reviewers who prefer con
 | `EMBEDDING_BACKEND` | `fastembed` | Local `bge-small-en-v1.5`; `hash` is for tests only |
 | `DATABASE_URL`, `REDIS_URL` | localhost | Connection strings |
 | `STORAGE_DIR` | `backend/storage` | Where uploads are kept, under random names |
-| `MAX_UPLOAD_MB`, `MAX_PDF_PAGES` | `200`, `2000` | Upload limits |
+| `MAX_UPLOAD_MB`, `MAX_REQUEST_MB`, `MAX_PDF_PAGES` | `200`, `1000`, `2000` | Per-file, per-request and page limits |
 | `OCR_DPI`, `OCR_WORKERS` | `300`, CPU count (max 8) | OCR quality against speed |
 | `LOW_CONFIDENCE` | `0.7` | Below this a field is flagged for review |
 | `CORS_ORIGINS` | `["http://localhost:3000"]` | Allowed browser origins |
@@ -78,7 +78,7 @@ The frontend reads `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_API_KEY` from `fronten
 
 ### Switching the AI provider
 
-Set `LLM_PROVIDER` (and the matching key) in `backend/.env`, then restart the worker. Existing documents keep their results until you click **Reprocess** or call `POST /api/documents/{id}/reprocess`. With `heuristic` the whole system runs offline, which is useful for demos and CI, but its accuracy on unfamiliar layouts is much lower (see the evaluation).
+Set `LLM_PROVIDER` (and the matching key) in `backend/.env`, then restart the worker. Existing documents keep their results until you click **Reprocess** or call `POST /api/documents/{id}/reprocess`. Reprocessing replaces a document's invoices, so it is refused with 409 when a reviewer has corrected any of them; add `?force=true` to discard those corrections deliberately. With `heuristic` the whole system runs offline, which is useful for demos and CI, but its accuracy on unfamiliar layouts is much lower (see the evaluation).
 
 ## Using the API
 
@@ -91,7 +91,7 @@ Interactive documentation is at `/docs`. The main routes, all under `/api`:
 | `GET` | `/documents/{id}` | Status, progress, warnings and the processing history |
 | `GET` | `/documents/{id}/results` | Extracted invoices with fields, confidence, evidence, line items and issues |
 | `GET` | `/documents/{id}/pages`, `/documents/{id}/file` | Page text; the original file |
-| `POST` | `/documents/{id}/reprocess`, `/jobs/reprocess-failed` | Queue one document, or every failed one, again |
+| `POST` | `/documents/{id}/reprocess`, `/jobs/reprocess-failed` | Queue one document, or every failed one, again (409 if it has corrections, unless `force=true`) |
 | `GET` | `/invoices` | Invoices, filterable by review state (the review queue) |
 | `GET`, `PATCH` | `/invoices/{id}` | Read; correct fields or line items and optionally approve (audited, re-validated) |
 | `GET` | `/invoices/{id}/corrections` | The correction history |
@@ -126,7 +126,7 @@ Backend tests need the local Postgres and use the `docintel_test` database; they
 
 ## Security
 
-- Every API route except health requires `X-API-Key`. Uploads are limited to 30 per minute per client, and other routes to 300 per minute.
+- Every API route except health requires `X-API-Key`. Every `/api` route is limited to 300 requests per minute per client, and uploads to 30. The key, the rate limit and the request size (`MAX_REQUEST_MB`) are checked before the request body is read, so an anonymous or oversized upload is refused without being written to disk.
 - File types come from magic bytes, never the extension. Spoofed, empty, encrypted and damaged files are rejected or fail with a stable error code.
 - Pillow's decompression-bomb limit is on, spreadsheets are opened read-only, and macros are never executed. There are page and size caps.
 - Uploads are stored under random names outside any served folder, and error messages are scrubbed of server paths.

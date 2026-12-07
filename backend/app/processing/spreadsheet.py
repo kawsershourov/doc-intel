@@ -21,7 +21,7 @@ SYNONYMS: dict[str, set[str]] = {
     "customer_name": {"customer", "client", "customer name", "client name", "bill to", "buyer", "sold to"},
     "subtotal": {"subtotal", "sub total", "net", "net amount", "amount before tax", "net total"},
     "tax": {"tax", "vat", "gst", "tax amount", "vat amount", "sales tax"},
-    "total": {"total", "grand total", "amount due", "total amount", "invoice total", "gross",
+    "total": {"total", "grand total", "amount due", "total amount", "invoice total", "invoice amount", "gross",
               "gross amount", "total due"},
     "currency": {"currency", "curr", "ccy", "currency code"},
     "description": {"description", "item", "item description", "product", "service", "details"},

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
 from app.api.routes.documents import document_out, load_document
-from app.db.models import Document, Invoice, ProcessingEvent
+from app.db.models import Correction, Document, Invoice, ProcessingEvent
 from app.services.pipeline_service import fail_stale_documents
 from app.worker.tasks import enqueue_document
 
@@ -25,11 +25,21 @@ def _requeue(doc: Document) -> None:
 
 
 @router.post("/documents/{doc_id}/reprocess", status_code=202)
-async def reprocess_document(request: Request, doc_id: uuid.UUID, session: AsyncSession = Depends(get_db)):
+async def reprocess_document(request: Request, doc_id: uuid.UUID, force: bool = False,
+                             session: AsyncSession = Depends(get_db)):
+    """Queue the document again. Reprocessing replaces its invoices, so it is refused while reviewers'
+    corrections exist unless `force=true` (which discards them along with their audit trail)."""
     await fail_stale_documents(session, older_than_s=request.app.state.settings.stale_processing_s)
     doc = await load_document(session, doc_id)
     if doc.status == "processing":
         raise HTTPException(409, "Document is being processed right now.")
+    if not force:
+        corrected = (await session.execute(
+            select(func.count()).select_from(Correction).join(Invoice, Invoice.id == Correction.invoice_id)
+            .where(Invoice.document_id == doc.id))).scalar_one()
+        if corrected:
+            raise HTTPException(409, f"This document has {corrected} manual correction(s). Reprocessing would "
+                                     "discard them and their history; repeat with force=true to proceed.")
     _requeue(doc)
     await session.commit()
     await session.refresh(doc)

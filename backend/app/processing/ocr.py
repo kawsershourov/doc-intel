@@ -6,6 +6,7 @@ import io
 import os
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from functools import lru_cache
 
 import cv2
@@ -94,4 +95,14 @@ def ocr_many(images: list[Image.Image], workers: int | None = None) -> list[tupl
         buf = io.BytesIO()
         im.save(buf, "PNG")
         payloads.append(buf.getvalue())
-    return list(_pool(workers).map(_ocr_png_bytes, payloads))
+    for attempt in (1, 2):
+        try:
+            return list(_pool(workers).map(_ocr_png_bytes, payloads))
+        except BrokenProcessPool as exc:
+            # A child died (Tesseract crash, out of memory). The executor is unusable from now on, so
+            # replace it; if the same pages kill it again, fail this document, not the worker.
+            _pool(workers).shutdown(wait=False, cancel_futures=True)
+            _pool.cache_clear()
+            if attempt == 2:
+                raise ProcessingError("OCR_FAILED", "OCR crashed while reading these pages.") from exc
+    return []  # unreachable

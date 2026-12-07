@@ -84,3 +84,17 @@ def test_noisy_scanned_pdf_page_is_readable(tmp_path, noise):
     for page, inv in zip(doc.pages, invs):
         flat = page.text.replace(" ", "")
         assert inv["invoice_number"] in flat and inv["total"] in flat, (page.page_no, page.text[:200])
+
+
+def test_ocr_pool_recovers_after_a_worker_process_dies():
+    """A child killed mid-job (Tesseract segfault, OOM) must not disable OCR for the rest of the worker's life."""
+    import os
+    from concurrent.futures.process import BrokenProcessPool
+
+    from app.processing import ocr
+
+    with pytest.raises(BrokenProcessPool):
+        ocr._pool(2).submit(os._exit, 1).result()
+    imgs = [render_invoice_image(make_invoice(i)) for i in (1, 2)]
+    results = ocr_many(imgs, workers=2)
+    assert [make_invoice(i)["invoice_number"] in t for i, (t, _) in zip((1, 2), results, strict=True)] == [True, True]
