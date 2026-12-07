@@ -34,5 +34,5 @@ def get_provider(settings: Settings) -> LLMProvider:
         from app.extraction.providers.openai_provider import OpenAIProvider
 
         return OpenAIProvider(api_key=settings.openai_api_key, model=settings.llm_model,
-                              timeout=settings.llm_timeout_s)
+                              timeout=settings.llm_timeout_s, base_url=settings.openai_base_url)
     raise ValueError(f"Unknown LLM provider: {settings.llm_provider}")

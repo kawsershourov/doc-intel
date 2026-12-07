@@ -256,3 +256,13 @@ def test_line_amount_found_in_a_table_row():
                                            "amount": "100.00"}]))
     grounded, _ = ground(ext, "Item  Qty  Price  Amount\nWidget  2  50.00  100.00")
     assert [str(li.amount) for li in grounded.line_items] == ["100.00"]
+
+
+def test_openai_provider_uses_the_configured_endpoint():
+    """OpenAI-compatible gateways (e.g. OpenCode) need a base URL; .env values never reach the SDK's env lookup."""
+    from app.config import Settings
+
+    s = Settings(_env_file=None, llm_provider="openai", llm_model="deepseek-v4.1-flash", openai_api_key="sk-test",
+                 openai_base_url="https://gateway.example/v1")
+    provider = get_provider(s)
+    assert str(provider._client.base_url).rstrip("/") == "https://gateway.example/v1"

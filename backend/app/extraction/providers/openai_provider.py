@@ -17,11 +17,12 @@ class OpenAIProvider:
     name = "openai"
 
     def __init__(self, api_key: str | None = None, model: str | None = None, timeout: float = 90.0,
-                 client: Any | None = None) -> None:
+                 client: Any | None = None, base_url: str | None = None) -> None:
         if not model:
             raise ValueError("LLM_MODEL must be set when LLM_PROVIDER=openai")
         self.model = model
-        self._client = client or openai.AsyncOpenAI(api_key=api_key or None, timeout=timeout, max_retries=0)
+        self._client = client or openai.AsyncOpenAI(api_key=api_key or None, base_url=base_url or None,
+                                                     timeout=timeout, max_retries=0)
 
     async def extract(self, text: str) -> InvoiceExtraction:
         try:

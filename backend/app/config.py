@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     anthropic_api_key: str | None = None
     openai_api_key: str | None = None
+    openai_base_url: str | None = None  # OpenAI-compatible gateway, e.g. https://opencode.ai/inference/openai/v1
     llm_timeout_s: float = 90.0
     llm_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     llm_fallbacks: bool = True  # Anthropic server-side refusal fallback
