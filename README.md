@@ -8,7 +8,7 @@ Finance teams receive invoices as digital PDFs, scans, phone photos, faxed TIFFs
 4. **Store and search**: PostgreSQL with pgvector, keyword, semantic and hybrid search, with filters.
 5. **Review**: a web console to upload, watch progress, compare the extraction with the original, correct values (audited), approve, search, and reconcile PDF↔PDF or PDF↔spreadsheet.
 
-[Architecture](docs/architecture.md) · [Database schema](docs/database-schema.md) · [Evaluation report](docs/evaluation-report.md) · [Test results](docs/test-results.md) · [AI disclosure](docs/ai-disclosure.md) · [Walkthrough script](docs/walkthrough-script.md) · [Requirements](docs/requirements.md) · [Roadmap](docs/roadmap.md)
+**[Walkthrough video (5½ min)](docs/media/walkthrough.mp4)** · [Architecture](docs/architecture.md) · [Database schema](docs/database-schema.md) · [Evaluation report](docs/evaluation-report.md) · [Test results](docs/test-results.md) · [AI disclosure](docs/ai-disclosure.md) · [Walkthrough script](docs/walkthrough-script.md) · [Requirements](docs/requirements.md) · [Roadmap](docs/roadmap.md)
 
 ## Results at a glance
 

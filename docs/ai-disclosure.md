@@ -20,6 +20,7 @@ This project was built with AI assistance throughout. The development agent was 
   - OCR-garbled invoice numbers merging two invoices.
   
   Each one got a failing test before its fix.
+- **Walkthrough video** (`docs/media/walkthrough.mp4`): recorded by the agent, not by a person. A Playwright script drove the real running system (a fresh demo database, the offline rule-based extractor) through the shot list in `docs/walkthrough-script.md`. The narration is a macOS text-to-speech voice reading lines the agent wrote, and the captions, the red pointer and the highlight boxes were drawn on the page during recording. Every screen and every number shown is real output. Making the video also exposed a real defect: GitHub could not render the sequence diagram in `docs/architecture.md`, because semicolons split Mermaid messages. It was fixed before the final recording.
 
 ## What the developer should review by hand
 

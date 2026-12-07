@@ -2,6 +2,8 @@
 
 A shot list for recording the demo. The times are targets; the spoken lines are suggestions, so say them in your own words.
 
+A recording made from this script is in [`docs/media/walkthrough.mp4`](media/walkthrough.mp4). It is an automated take with a synthesized voice (see the AI disclosure); re-record it in your own voice if you prefer.
+
 ## Before recording
 
 1. Start the stack in three terminals (see the README): `make api`, `make worker`, `make web`. Open http://localhost:3000 and http://localhost:8000/docs in two tabs.

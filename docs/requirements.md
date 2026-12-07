@@ -47,5 +47,5 @@ Each requirement from the assignment (Task 1.3) points to where it is built and 
 | Processing pipelines | `backend/app/processing`, `extraction`, `validation` | Done |
 | Tests and results | `docs/test-results.md` | Done |
 | Evaluation report with real metrics | `docs/evaluation-report.md` | Rule-based baseline measured; the Claude run awaits an API key (`make eval-llm`) |
-| Walkthrough video | `docs/walkthrough-script.md` | Script done; recording is the developer's |
+| Walkthrough video | `docs/media/walkthrough.mp4` (from `docs/walkthrough-script.md`) | Done: an automated recording of the running system with a synthesized voice, made by the agent |
 | AI prompts and disclosure | `docs/ai-disclosure.md` | Done |
